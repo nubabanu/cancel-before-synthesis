@@ -17,11 +17,12 @@ class CancelBeforeSynthesis(TransformationPass):  # type: ignore[misc]  # Qiskit
 
     In circuit order, every gate looks back along its qubits, past each gate it commutes
     with, for a partner, and stops at the first gate it is not shown to commute with. Every
-    rule is exact, so the output equals the input as an operator, global phase included.
+    rule is exact (phase angles to within rules.ANGLE_ATOL), so the output equals the input
+    as an operator, global phase included.
 
-    One sweep is enough. A gate that stopped a look-back could only be removed later by a
-    partner that moves back past the gate it stopped; but a gate and its partner commute
-    with the same gates, so that partner cannot pass either.
+    One sweep is enough. When a look-back stops at a blocking gate, the blocker stays as long
+    as the gate that stopped there stays: a partner removing the blocker later would have to
+    move back past that gate, and a gate and its partner commute with the same gates.
     """
 
     def run(self, dag: DAGCircuit) -> DAGCircuit:
@@ -40,6 +41,11 @@ class CancelBeforeSynthesis(TransformationPass):  # type: ignore[misc]  # Qiskit
                 case j, ():
                     removed.update((i, j))
                     merged.pop(j, None)
+                    # The next look-back starts at the end of these lists; long runs of
+                    # cancelling pairs would otherwise make it step over every removed gate.
+                    for q in kinds[j].qubits:
+                        while earlier_on[q] and earlier_on[q][-1] in removed:
+                            earlier_on[q].pop()
                 case j, (phase,):
                     removed.add(i)
                     merged[j] = kinds[j] = phase
@@ -47,7 +53,7 @@ class CancelBeforeSynthesis(TransformationPass):  # type: ignore[misc]  # Qiskit
         for i in removed:
             dag.remove_op_node(nodes[i])
         for j, phase in merged.items():
-            dag.substitute_node(nodes[j], phase_gate(phase, qargs[j]))
+            dag.substitute_node(nodes[j], _phase_gate(phase, qargs[j]))
         return dag
 
 
@@ -75,7 +81,7 @@ def _latest_first(qubits: frozenset[int], earlier_on: defaultdict[int, list[int]
         previous = j
 
 
-def phase_gate(phase: Phase, qargs: tuple[int, ...]) -> Gate:
+def _phase_gate(phase: Phase, qargs: tuple[int, ...]) -> Gate:
     """A Qiskit gate for `phase` on `qargs`, the arguments of a phase gate with the same pattern."""
     bits = dict(phase.pattern)
     controls = qargs[:-1]

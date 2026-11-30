@@ -5,16 +5,19 @@
 <!-- answer:begin -->
 Does an exact cancellation pass save two-qubit gates if it runs before Qiskit splits
 multi-controlled gates into one- and two-qubit gates? On standard benchmark circuits almost never.
-Of 209 MQT Bench circuits with 3 to 10 qubits, it removed gates from 28, but after
-Qiskit's level 3 only 3 came out with fewer two-qubit gates: 20 fewer in all,
-0.07 % of 29,523. None came out with more. On compute-use-uncompute code that tests one condition in
-three statements, the way a compiler lowers `if` one statement at a time, it used 59.8 to
-62.7 % fewer two-qubit gates than the best of four stock Qiskit pipelines in 10 of
-12 programs, with 59.5 to 63.0 % less depth than level 3. In the other 2,
-no gate acts on more than 4 qubits, and Qiskit's own CommutativeInverseCancellation finds the
-same. Where the statements test different conditions (3 programs), it removed nothing.
-The output of the pass equals its input, global phase included, for 224 of 224 circuits, and
-1120 of 1120 compiled circuits give the same state as their input from |0...0>.
+Of 209 MQT Bench circuits with 3 to 10 qubits, it removed gates from
+28, but after Qiskit's level 3 only 3 came out with fewer
+two-qubit gates: 20 fewer in all, 0.07 % of 29,523. None came out with more. On compute-use-uncompute
+code that tests one condition in 3 statements, the way a compiler lowers `if` one statement at a
+time, it used 59.8 to 62.7 % fewer two-qubit gates than the best of 4 stock Qiskit
+pipelines in 10 of 12 programs, with 59.5 to 63.0 % less depth than level 3.
+In the other 2, no gate acts on more than 4 qubits, and Qiskit's own CommutativeInverseCancellation finds the same.
+Those programs hold 6 copies of their oracle, 4 of them redundant by construction, so
+the saving shows what the stock pipelines leave in; it is not a discovery of the pass. Where the
+statements test different conditions (3 programs), it removed nothing. The output of the
+pass equals its input on 2 random states, global phase included, for 224 of
+224 circuits, and 1120 of 1120 compiled circuits give the same state as
+their input from |0...0>.
 <!-- answer:end -->
 
 Every number above and in [Results](#results) is written by `scripts/make_tables.py` from
@@ -24,9 +27,11 @@ then `python scripts/make_tables.py` (CPU only, a few minutes on a laptop).
 
 **Kurz auf Deutsch.** Qiskit zerlegt auf den Stufen 2 und 3 mehrfach gesteuerte Gatter in Ein- und
 Zwei-Qubit-Gatter, bevor es nach Paaren sucht, die sich aufheben. Dieser Pass sucht vorher, mit exakten
-Regeln für beliebig viele Steuer-Qubits. Gemessen an den MQT-Bench-Schaltungen und an Programmen, die
-eine Bedingung mehrmals prüfen, so wie ein Compiler `if` Anweisung für Anweisung übersetzt. Jede Ausgabe
-wird gegen ihre Eingabe geprüft. Alle Zahlen erzeugt `scripts/make_tables.py` aus `results/`.
+Regeln für beliebig viele Steuer-Qubits. Gemessen wird an den MQT-Bench-Schaltungen und an Programmen,
+die eine Bedingung mehrmals prüfen, so wie ein Compiler `if` Anweisung für Anweisung übersetzt. Ergebnis:
+Bei MQT Bench bringt der Pass fast nichts; in den Programmen entfernt er die doppelten Berechnungen, die
+Qiskit stehen lässt. Jede Ausgabe wird gegen ihre Eingabe geprüft. Alle Zahlen erzeugt
+`scripts/make_tables.py` aus `results/`.
 
 ---
 
@@ -42,26 +47,28 @@ that step and hard to see after it. In Qiskit 2.6.2 (each point is pinned by a t
 - Level 1 without a coupling map cancels first, but only gates that stand next to each other, and only
   from a fixed list that ends at three controls (`C3XGate`). An open control, or a fourth control,
   takes a gate off the list. With a coupling map, level 1 splits first as well.
-- Qiskit's commutation-aware pass, `CommutativeInverseCancellation`, is in no level, and it treats a
-  gate on more than four qubits as commuting with nothing.
+- `CommutativeCancellation`, which runs in levels 2 and 3, uses commutation, but after the split.
+  `CommutativeInverseCancellation`, which cancels inverse pairs across commuting gates, is in no level,
+  and it treats a gate on more than four qubits as commuting with nothing it shares a qubit with.
 
-Code compiled from a high-level language is full of these gates. Varga et al. (2024), describing the
-Rhyme language, lower `if` on a quantum value like this: compute the condition into an ancilla, run
-the body controlled by the ancilla, uncompute the ancilla. Two statements that test the same condition
-then leave an uncompute and a compute of the same gates side by side.
+A compiler for a high-level language produces such gates wherever it computes a condition. Varga et al.
+(2024), describing the Rhyme language, lower `if` on a quantum value like this: compute the condition
+into an ancilla, run the body controlled by the ancilla, uncompute the ancilla. Two statements that test
+the same condition then leave an uncompute and a compute of the same gates side by side.
 
 So: how many two-qubit gates does a pass save if it cancels those gates before synthesis, with exact
 rules for any number of controls, and where does it save nothing?
 
 ## How it works
 
-**The pass** (`presynth/cancel.py`, `presynth/rules.py`) is a Qiskit `TransformationPass` that runs as
-the `pre_init` stage of the stock pipeline. In circuit order, each gate looks back along its qubits,
-past every gate it commutes with, for a partner, and stops at the first gate it is not shown to commute
-with. The partner is either its inverse, and both go, or a phase on the same basis pattern, and the two
-merge into one. One sweep is enough: a gate and its partner commute with the same gates, so a gate that
-stopped a look-back is never removed later in the sweep (`tests/test_pass.py` checks that a second
-sweep changes nothing).
+**The pass** (`presynth/cancel.py`, `presynth/rules.py`) is a Qiskit `TransformationPass` added to the
+end of the stock pipeline's `pre_init` stage, so it runs before anything else touches the gates. In
+circuit order, each gate looks back along its qubits, past every gate it commutes with, for a partner,
+and stops at the first gate it is not shown to commute with. The partner is either its inverse, and both
+go, or a phase on the same basis pattern, and the two merge into one. One sweep is enough: when a
+look-back stops at a blocking gate, the blocker stays as long as the gate that stopped there stays,
+because a partner removing it would have to move back past that gate, and a gate and its partner commute
+with the same gates (`tests/test_pass.py` checks that a second sweep changes nothing).
 
 The rules know two families exactly, whatever the number of controls:
 
@@ -70,11 +77,12 @@ The rules know two families exactly, whatever the number of controls:
 | flip: X on the target in the basis states that match the controls | x, cx, ccx, mcx, any control states | a flip, if neither flips a qubit the other reads; a diagonal gate, if the target is not one of its qubits | the same flip: both go |
 | phase: e^(i angle) on the basis states that match a bit pattern | z, s, t, p, cz, ccz, cp, mcphase, any control states | every diagonal gate; a flip whose target is not in the pattern | a phase on the same pattern: the angles add, and both go at a multiple of 2 pi |
 
-`rz`, `crz` and `rzz` are diagonal too, so they commute like phases, but they are never merged. Every
+`rz`, `crz` and `rzz` are diagonal too, so they commute like phases, but none of them is one phase on one
+pattern, so they are never merged. Every
 other gate commutes only with gates on other qubits, and collapses only with its exact inverse on the
 same qubits in the same order. A gate the rules cannot place is not moved, so a missing rule can only
 miss a saving, never change the result. A check reads the controls one by one, so its cost grows with
-the number of controls, not with the gate's matrix, which doubles in size with each control.
+the number of controls, not with the gate's matrix, whose side doubles with each control.
 
 Why the flip rule holds: a flip changes one bit, its target, and only reads its controls. If neither
 changes a bit the other reads, each decides the same way in either order, and the two changes commute.
@@ -87,8 +95,8 @@ target is not among them moves a basis state to one with the same phase.
 | pipeline | what runs |
 |---|---|
 | level 1, level 2, level 3 | `generate_preset_pass_manager(optimization_level=...)` |
-| CIC, level 3 | Qiskit's `CommutativeInverseCancellation`, default settings, as `pre_init` of level 3 |
-| pass, level 3 | this pass as `pre_init` of level 3 |
+| CIC, level 3 | Qiskit's `CommutativeInverseCancellation`, default settings, added to `pre_init` of level 3 |
+| pass, level 3 | this pass, added to `pre_init` of level 3 |
 
 **Circuits** (`presynth/workloads.py`).
 
@@ -104,14 +112,15 @@ target is not among them moves a basis state to one with the same phase.
    one ancilla; a `cx` flips `v[s]`; the oracle runs again. The predicates are `is_fib` from
    [RHYME's tutorial 9](https://docs.rhymeq.com/basic-tutorials/09_fibonacci_phase.md) and `is_cantor`
    from [tutorial 8](https://docs.rhymeq.com/basic-tutorials/08_cantor_set_part_2.md). Three shapes: one
-   predicate three times (`repeated`); the same with a phase ramp on `u` between the statements, so the
-   gates to cancel are no longer neighbours (`phase-between`); and the two predicates in turn
+   predicate three times (`repeated`); the same with a phase ramp on `u`, the qubits the oracles read,
+   between the statements, so the gates to cancel are no longer neighbours (`phase-between`); and the
+   two predicates in turn
    (`alternating`), where only terms that both oracles share could cancel. This is a model of the
    paper's description, not output of RhymeQ's compiler, which is not public.
 
 **Checks.** The output of the pass is compared with its input on two random states (seed 2026), global
 phase included: two different operators agree on a random state with probability zero, and the full
-operator of a ten-qubit circuit takes minutes to build. The tests compare full operators on thousands of
+operator of a ten-qubit circuit can take minutes to build. The tests compare full operators on thousands of
 random small circuits. Each compiled circuit is compared with its input from |0...0> only, up to global
 phase, because Qiskit's synthesis borrows qubits that no gate has touched yet as clean ancillas
 (`qubits_initially_zero`); |0...0> is the input it promises to be right for.
@@ -164,11 +173,11 @@ All circuits together:
 |---|---:|---:|---:|---:|---:|
 | two-qubit gates | 30,405 | 29,579 | 29,523 | 29,523 | 29,503 |
 | depth | 90,031 | 71,495 | 71,352 | 71,335 | 71,270 |
-| compile time, s | 0.6 | 1.1 | 1.2 | 2.1 | 1.3 |
+| compile time, s | 0.6 | 1.0 | 1.1 | 2.0 | 1.3 |
 
 ### Checks
 
-- Output of the pass equal to its input on two random states, global phase included: 224 of 224.
+- Output of the pass equal to its input on 2 random states, global phase included: 224 of 224.
 - Compiled circuit equal to its input from |0...0>, up to global phase: 1120 of 1120.
 
 Run on 2026-11-30: Python 3.12.16, qiskit 2.6.2, mqt.bench 2.4.0, numpy 2.5.5, Windows-11-10.0.26200-SP0. Compile times are from that machine, one process.
@@ -193,7 +202,7 @@ Run on 2026-11-30: Python 3.12.16, qiskit 2.6.2, mqt.bench 2.4.0, numpy 2.5.5, W
 
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Python 3.12
-pip install -r requirements-dev.txt
+pip install --require-hashes -r requirements.lock
 pytest -q
 python -m presynth.run --config configs/full.json --results results
 python scripts/make_tables.py                     # writes the answer and the results above

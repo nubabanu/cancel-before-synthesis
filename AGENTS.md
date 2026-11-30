@@ -7,7 +7,7 @@ How to set it up, run the checks and make a change. Why each tool and setting is
 
 ```bash
 python -m venv .venv && . .venv/bin/activate         # Python 3.12
-pip install -r requirements-dev.txt
+pip install --require-hashes -r requirements.lock  # every version, with hashes
 pip install pre-commit==4.7.0 && pre-commit install  # hooks run before every commit
 pytest -q
 coverage run -m pytest -q && coverage report         # with coverage, as in CI
@@ -35,6 +35,9 @@ pre-commit run --all-files                           # every hook, as CI runs th
 - No dead code: no unused functions, arguments, settings or commented-out code.
 - Comments say why, not what: no section banners, no emoji, no docstrings that repeat the signature.
 - A new dependency, tool, limit or threshold gets a short entry in DECISIONS.md: why, and which
-  alternative was rejected.
+  alternative was rejected. After a change to `requirements*.txt`, rebuild the lock with the command at
+  the top of `requirements.lock`, and run the benchmark again.
+- A change to `.pre-commit-config.yaml` pins each hook to a commit SHA with its tag as a comment
+  (`pre-commit autoupdate --freeze`).
 - Commits are authored as `Zuhal Karadavut <94466074+zuhalsicim@users.noreply.github.com>`; a message says
   what changed and why, with no trailers.

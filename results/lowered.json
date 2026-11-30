@@ -47,35 +47,35 @@
      "two_qubit": 251,
      "depth": 1241,
      "two_qubit_depth": 235,
-     "seconds": 0.0073,
+     "seconds": 0.0074,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 236,
      "depth": 903,
      "two_qubit_depth": 220,
-     "seconds": 0.0083,
+     "seconds": 0.0092,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 236,
      "depth": 903,
      "two_qubit_depth": 220,
-     "seconds": 0.0096,
+     "seconds": 0.0101,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 236,
      "depth": 903,
      "two_qubit_depth": 220,
-     "seconds": 0.045,
+     "seconds": 0.0476,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 88,
      "depth": 340,
      "two_qubit_depth": 84,
-     "seconds": 0.0063,
+     "seconds": 0.006,
      "equal_from_zero": true
     }
    }
@@ -98,28 +98,28 @@
      "two_qubit": 251,
      "depth": 1241,
      "two_qubit_depth": 235,
-     "seconds": 0.0063,
+     "seconds": 0.0071,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 236,
      "depth": 906,
      "two_qubit_depth": 220,
-     "seconds": 0.0083,
+     "seconds": 0.0087,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 236,
      "depth": 906,
      "two_qubit_depth": 220,
-     "seconds": 0.0095,
+     "seconds": 0.0107,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 236,
      "depth": 906,
      "two_qubit_depth": 220,
-     "seconds": 0.0737,
+     "seconds": 0.0728,
      "equal_from_zero": true
     },
     "pass+level3": {
@@ -149,28 +149,28 @@
      "two_qubit": 151,
      "depth": 729,
      "two_qubit_depth": 138,
-     "seconds": 0.004,
+     "seconds": 0.0044,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 130,
      "depth": 465,
      "two_qubit_depth": 117,
-     "seconds": 0.006,
+     "seconds": 0.0065,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 130,
      "depth": 465,
      "two_qubit_depth": 117,
-     "seconds": 0.0069,
+     "seconds": 0.0065,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 52,
      "depth": 183,
      "two_qubit_depth": 47,
-     "seconds": 0.0678,
+     "seconds": 0.0657,
      "equal_from_zero": true
     },
     "pass+level3": {
@@ -200,35 +200,35 @@
      "two_qubit": 151,
      "depth": 731,
      "two_qubit_depth": 138,
-     "seconds": 0.0057,
+     "seconds": 0.0044,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 130,
      "depth": 455,
      "two_qubit_depth": 117,
-     "seconds": 0.0076,
+     "seconds": 0.0065,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 130,
      "depth": 455,
      "two_qubit_depth": 117,
-     "seconds": 0.0077,
+     "seconds": 0.0071,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 52,
      "depth": 185,
      "two_qubit_depth": 47,
-     "seconds": 0.1525,
+     "seconds": 0.1546,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 52,
      "depth": 185,
      "two_qubit_depth": 47,
-     "seconds": 0.0049,
+     "seconds": 0.0054,
      "equal_from_zero": true
     }
    }
@@ -251,35 +251,35 @@
      "two_qubit": 219,
      "depth": 1080,
      "two_qubit_depth": 204,
-     "seconds": 0.0058,
+     "seconds": 0.0065,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 201,
      "depth": 759,
      "two_qubit_depth": 186,
-     "seconds": 0.0079,
+     "seconds": 0.0087,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 201,
      "depth": 759,
      "two_qubit_depth": 186,
-     "seconds": 0.0088,
+     "seconds": 0.0105,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 201,
      "depth": 759,
      "two_qubit_depth": 186,
-     "seconds": 0.0671,
+     "seconds": 0.0702,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 201,
      "depth": 759,
      "two_qubit_depth": 186,
-     "seconds": 0.0088,
+     "seconds": 0.0098,
      "equal_from_zero": true
     }
    }
@@ -302,14 +302,14 @@
      "two_qubit": 479,
      "depth": 2495,
      "two_qubit_depth": 458,
-     "seconds": 0.0119,
+     "seconds": 0.0139,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 464,
      "depth": 1942,
      "two_qubit_depth": 443,
-     "seconds": 0.0138,
+     "seconds": 0.0146,
      "equal_from_zero": true
     },
     "level3": {
@@ -323,14 +323,14 @@
      "two_qubit": 458,
      "depth": 1915,
      "two_qubit_depth": 437,
-     "seconds": 0.018,
+     "seconds": 0.0189,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 172,
      "depth": 711,
      "two_qubit_depth": 163,
-     "seconds": 0.0082,
+     "seconds": 0.0085,
      "equal_from_zero": true
     }
    }
@@ -353,35 +353,35 @@
      "two_qubit": 479,
      "depth": 2495,
      "two_qubit_depth": 458,
-     "seconds": 0.0125,
+     "seconds": 0.013,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 464,
      "depth": 1942,
      "two_qubit_depth": 443,
-     "seconds": 0.014,
+     "seconds": 0.0137,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 458,
      "depth": 1915,
      "two_qubit_depth": 437,
-     "seconds": 0.0178,
+     "seconds": 0.0175,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 458,
      "depth": 1915,
      "two_qubit_depth": 437,
-     "seconds": 0.0182,
+     "seconds": 0.0198,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 172,
      "depth": 709,
      "two_qubit_depth": 163,
-     "seconds": 0.0084,
+     "seconds": 0.011,
      "equal_from_zero": true
     }
    }
@@ -404,35 +404,35 @@
      "two_qubit": 695,
      "depth": 3609,
      "two_qubit_depth": 665,
-     "seconds": 0.0194,
+     "seconds": 0.021,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 668,
      "depth": 2803,
      "two_qubit_depth": 644,
-     "seconds": 0.0193,
+     "seconds": 0.0197,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 635,
      "depth": 2647,
      "two_qubit_depth": 611,
-     "seconds": 0.0259,
+     "seconds": 0.0253,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 635,
      "depth": 2647,
      "two_qubit_depth": 611,
-     "seconds": 0.0264,
+     "seconds": 0.0271,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 255,
      "depth": 1073,
      "two_qubit_depth": 245,
-     "seconds": 0.0145,
+     "seconds": 0.0132,
      "equal_from_zero": true
     }
    }
@@ -455,35 +455,35 @@
      "two_qubit": 695,
      "depth": 3611,
      "two_qubit_depth": 665,
-     "seconds": 0.0175,
+     "seconds": 0.0181,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 668,
      "depth": 2808,
      "two_qubit_depth": 644,
-     "seconds": 0.0203,
+     "seconds": 0.0205,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 635,
      "depth": 2652,
      "two_qubit_depth": 611,
-     "seconds": 0.0241,
+     "seconds": 0.0256,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 635,
      "depth": 2652,
      "two_qubit_depth": 611,
-     "seconds": 0.0259,
+     "seconds": 0.0279,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 255,
      "depth": 1075,
      "two_qubit_depth": 245,
-     "seconds": 0.014,
+     "seconds": 0.0141,
      "equal_from_zero": true
     }
    }
@@ -506,35 +506,35 @@
      "two_qubit": 543,
      "depth": 2818,
      "two_qubit_depth": 519,
-     "seconds": 0.0143,
+     "seconds": 0.0163,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 523,
      "depth": 2183,
      "two_qubit_depth": 501,
-     "seconds": 0.0155,
+     "seconds": 0.0163,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 505,
      "depth": 2099,
      "two_qubit_depth": 483,
-     "seconds": 0.0194,
+     "seconds": 0.0226,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 505,
      "depth": 2099,
      "two_qubit_depth": 483,
-     "seconds": 0.0201,
+     "seconds": 0.0227,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 505,
      "depth": 2099,
      "two_qubit_depth": 483,
-     "seconds": 0.0201,
+     "seconds": 0.0229,
      "equal_from_zero": true
     }
    }
@@ -557,35 +557,35 @@
      "two_qubit": 973,
      "depth": 5066,
      "two_qubit_depth": 907,
-     "seconds": 0.0229,
+     "seconds": 0.0244,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 916,
      "depth": 3710,
      "two_qubit_depth": 856,
-     "seconds": 0.0307,
+     "seconds": 0.0249,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 895,
      "depth": 3616,
      "two_qubit_depth": 835,
-     "seconds": 0.0294,
+     "seconds": 0.0329,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 895,
      "depth": 3616,
      "two_qubit_depth": 835,
-     "seconds": 0.0314,
+     "seconds": 0.0349,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 343,
      "depth": 1408,
      "two_qubit_depth": 325,
-     "seconds": 0.0145,
+     "seconds": 0.0157,
      "equal_from_zero": true
     }
    }
@@ -608,35 +608,35 @@
      "two_qubit": 973,
      "depth": 5068,
      "two_qubit_depth": 907,
-     "seconds": 0.0272,
+     "seconds": 0.0266,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 916,
      "depth": 3710,
      "two_qubit_depth": 856,
-     "seconds": 0.0273,
+     "seconds": 0.0254,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 895,
      "depth": 3617,
      "two_qubit_depth": 835,
-     "seconds": 0.0351,
+     "seconds": 0.0345,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 895,
      "depth": 3617,
      "two_qubit_depth": 835,
-     "seconds": 0.0347,
+     "seconds": 0.0345,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 343,
      "depth": 1413,
      "two_qubit_depth": 325,
-     "seconds": 0.0183,
+     "seconds": 0.0155,
      "equal_from_zero": true
     }
    }
@@ -659,35 +659,35 @@
      "two_qubit": 911,
      "depth": 4694,
      "two_qubit_depth": 845,
-     "seconds": 0.0237,
+     "seconds": 0.0262,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 878,
      "depth": 3601,
      "two_qubit_depth": 824,
-     "seconds": 0.0249,
+     "seconds": 0.0257,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 845,
      "depth": 3441,
      "two_qubit_depth": 791,
-     "seconds": 0.0311,
+     "seconds": 0.0315,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 845,
      "depth": 3441,
      "two_qubit_depth": 791,
-     "seconds": 0.0328,
+     "seconds": 0.0333,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 333,
      "depth": 1367,
      "two_qubit_depth": 313,
-     "seconds": 0.0164,
+     "seconds": 0.0155,
      "equal_from_zero": true
     }
    }
@@ -710,35 +710,35 @@
      "two_qubit": 911,
      "depth": 4696,
      "two_qubit_depth": 845,
-     "seconds": 0.0203,
+     "seconds": 0.0224,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 878,
      "depth": 3598,
      "two_qubit_depth": 824,
-     "seconds": 0.0229,
+     "seconds": 0.0249,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 845,
      "depth": 3438,
      "two_qubit_depth": 791,
-     "seconds": 0.0291,
+     "seconds": 0.0298,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 845,
      "depth": 3438,
      "two_qubit_depth": 791,
-     "seconds": 0.0322,
+     "seconds": 0.0328,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 333,
      "depth": 1364,
      "two_qubit_depth": 313,
-     "seconds": 0.0151,
+     "seconds": 0.0162,
      "equal_from_zero": true
     }
    }
@@ -761,35 +761,35 @@
      "two_qubit": 949,
      "depth": 4932,
      "two_qubit_depth": 885,
-     "seconds": 0.0242,
+     "seconds": 0.0264,
      "equal_from_zero": true
     },
     "level2": {
      "two_qubit": 902,
      "depth": 3675,
      "two_qubit_depth": 846,
-     "seconds": 0.0272,
+     "seconds": 0.0262,
      "equal_from_zero": true
     },
     "level3": {
      "two_qubit": 875,
      "depth": 3549,
      "two_qubit_depth": 819,
-     "seconds": 0.0311,
+     "seconds": 0.0304,
      "equal_from_zero": true
     },
     "qiskit-cic+level3": {
      "two_qubit": 875,
      "depth": 3549,
      "two_qubit_depth": 819,
-     "seconds": 0.0309,
+     "seconds": 0.0357,
      "equal_from_zero": true
     },
     "pass+level3": {
      "two_qubit": 875,
      "depth": 3549,
      "two_qubit_depth": 819,
-     "seconds": 0.0314,
+     "seconds": 0.0324,
      "equal_from_zero": true
     }
    }

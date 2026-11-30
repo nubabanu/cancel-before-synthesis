@@ -12,6 +12,7 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from presynth.cancel import CancelBeforeSynthesis
 
 BASIS = ["cz", "rz", "sx", "x"]
+QUBITS = 5
 
 
 def run(circuit: QuantumCircuit) -> QuantumCircuit:
@@ -117,11 +118,8 @@ def test_it_runs_as_the_first_stage_of_the_stock_pipeline():
     circuit.mcx(list(range(5)), 5)
     stock = generate_preset_pass_manager(optimization_level=3, basis_gates=BASIS, seed_transpiler=1)
     with_pass = generate_preset_pass_manager(optimization_level=3, basis_gates=BASIS, seed_transpiler=1)
-    with_pass.pre_init = PassManager([CancelBeforeSynthesis()])
+    with_pass.pre_init.append(CancelBeforeSynthesis())
     assert with_pass.run(circuit).num_nonlocal_gates() < stock.run(circuit).num_nonlocal_gates()
-
-
-QUBITS = 5
 
 
 @st.composite

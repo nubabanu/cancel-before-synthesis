@@ -22,13 +22,11 @@ type Row = dict[str, Any]
 
 
 def load(name: str) -> dict[str, Any]:
-    document: dict[str, Any] = json.loads((ROOT / "results" / f"{name}.json").read_text(encoding="utf-8"))
-    return document
+    return dict(json.loads((ROOT / "results" / f"{name}.json").read_text(encoding="utf-8")))
 
 
 def cz(row: Row, pipeline: str) -> int:
-    count: int = row["pipelines"][pipeline]["two_qubit"]
-    return count
+    return int(row["pipelines"][pipeline]["two_qubit"])
 
 
 def best_stock(row: Row) -> int:
@@ -40,14 +38,12 @@ def saving(row: Row) -> float:
 
 
 def depth_saving(row: Row) -> float:
-    before: int = row["pipelines"]["level3"]["depth"]
-    after: int = row["pipelines"][PASS]["depth"]
+    before, after = int(row["pipelines"]["level3"]["depth"]), int(row["pipelines"][PASS]["depth"])
     return 100 * (before - after) / before
 
 
 def removed(row: Row) -> int:
-    count: int = row["logical"]["gates"] - row["after_pass"]["gates"]
-    return count
+    return int(row["logical"]["gates"] - row["after_pass"]["gates"])
 
 
 def shape(row: Row) -> str:
@@ -60,8 +56,15 @@ def checks(rows: list[Row]) -> tuple[int, int]:
     return exact, compiled
 
 
+def _stop_unless(condition: bool) -> None:
+    # The answer states reasons; stop rather than print one the results no longer show.
+    if not condition:
+        raise SystemExit("the results no longer match the sentences of the answer: rewrite answer()")
+
+
 def answer(mqt: dict[str, Any], lowered: dict[str, Any]) -> str:
     low, high = mqt["config"]["qubits"]
+    statements = lowered["config"]["statements"]
     benchmark, programs = mqt["cases"], lowered["cases"]
     helped = [row for row in benchmark if cz(row, PASS) < cz(row, "level3")]
     worse = [row for row in benchmark if cz(row, PASS) > cz(row, "level3")]
@@ -71,33 +74,36 @@ def answer(mqt: dict[str, Any], lowered: dict[str, Any]) -> str:
     wins = [row for row in target if cz(row, PASS) < best_stock(row)]
     ties = [row for row in target if cz(row, PASS) == best_stock(row)]
     other = [row for row in programs if shape(row) not in SHAPES]
-    # The sentences below state why; stop rather than print a reason the results do not show.
-    if len(wins) + len(ties) != len(target) or any(cz(row, "qiskit-cic+level3") != cz(row, PASS) for row in ties):
-        raise SystemExit("the results no longer match the sentences of the answer: rewrite answer()")
+    _stop_unless(100 * fewer / total < 1 and bool(wins) and len(wins) + len(ties) == len(target))
+    _stop_unless(all(cz(row, "qiskit-cic+level3") == cz(row, PASS) for row in ties))
     exact, compiled = checks(benchmark + programs)
-    circuits = len(benchmark) + len(programs)
     pipelines = sum(len(row["pipelines"]) for row in benchmark + programs)
-    touched = sum(removed(row) > 0 for row in benchmark)
     more = "None came out with more." if not worse else f"{len(worse)} came out with more."
     elsewhere = sum(removed(row) for row in other)
     removed_elsewhere = "nothing" if elsewhere == 0 else f"{elsewhere} gates"
-    gates, depth = (
-        [min(map(saving, wins)), max(map(saving, wins))],
-        [min(map(depth_saving, wins)), max(map(depth_saving, wins))],
+    gates = min(map(saving, wins)), max(map(saving, wins))
+    depth = min(map(depth_saving, wins)), max(map(depth_saving, wins))
+    tied = (
+        f"In the other {len(ties)}, no gate acts on more than {max(r['logical']['widest'] for r in ties)} qubits,"
+        " and Qiskit's own CommutativeInverseCancellation finds the same.\n"
+        if ties
+        else ""
     )
-    widest = max(row["logical"]["widest"] for row in ties)
+    copies, redundant, states = 2 * statements, 2 * (statements - 1), mqt["config"]["random_states"]
     return f"""Does an exact cancellation pass save two-qubit gates if it runs before Qiskit splits
 multi-controlled gates into one- and two-qubit gates? On standard benchmark circuits almost never.
-Of {len(benchmark)} MQT Bench circuits with {low} to {high} qubits, it removed gates from {touched}, but after
-Qiskit's level 3 only {len(helped)} came out with fewer two-qubit gates: {fewer} fewer in all,
-{100 * fewer / total:.2f} % of {total:,}. {more} On compute-use-uncompute code that tests one condition in
-three statements, the way a compiler lowers `if` one statement at a time, it used {gates[0]:.1f} to
-{gates[1]:.1f} % fewer two-qubit gates than the best of four stock Qiskit pipelines in {len(wins)} of
-{len(target)} programs, with {depth[0]:.1f} to {depth[1]:.1f} % less depth than level 3. In the other {len(ties)},
-no gate acts on more than {widest} qubits, and Qiskit's own CommutativeInverseCancellation finds the
-same. Where the statements test different conditions ({len(other)} programs), it removed {removed_elsewhere}.
-The output of the pass equals its input, global phase included, for {exact} of {circuits} circuits, and
-{compiled} of {pipelines} compiled circuits give the same state as their input from |0...0>."""
+Of {len(benchmark)} MQT Bench circuits with {low} to {high} qubits, it removed gates from
+{sum(removed(row) > 0 for row in benchmark)}, but after Qiskit's level 3 only {len(helped)} came out with fewer
+two-qubit gates: {fewer} fewer in all, {100 * fewer / total:.2f} % of {total:,}. {more} On compute-use-uncompute
+code that tests one condition in {statements} statements, the way a compiler lowers `if` one statement at a
+time, it used {gates[0]:.1f} to {gates[1]:.1f} % fewer two-qubit gates than the best of {len(STOCK)} stock Qiskit
+pipelines in {len(wins)} of {len(target)} programs, with {depth[0]:.1f} to {depth[1]:.1f} % less depth than level 3.
+{tied}Those programs hold {copies} copies of their oracle, {redundant} of them redundant by construction, so
+the saving shows what the stock pipelines leave in; it is not a discovery of the pass. Where the
+statements test different conditions ({len(other)} programs), it removed {removed_elsewhere}. The output of the
+pass equals its input on {states} random states, global phase included, for {exact} of
+{len(benchmark) + len(programs)} circuits, and {compiled} of {pipelines} compiled circuits give the same state as
+their input from |0...0>."""
 
 
 def lowered_table(rows: list[Row]) -> str:
@@ -171,7 +177,8 @@ def results(mqt: dict[str, Any], lowered: dict[str, Any], environment: dict[str,
             "",
             "### Checks",
             "",
-            f"- Output of the pass equal to its input on two random states, global phase included: {exact} of {every}.",
+            f"- Output of the pass equal to its input on {mqt['config']['random_states']} random states,"
+            f" global phase included: {exact} of {every}.",
             f"- Compiled circuit equal to its input from |0...0>, up to global phase: {compiled} of {pipelines}.",
             "",
             f"Run on {environment['date'][:10]}: Python {environment['python']}, {packages}, "

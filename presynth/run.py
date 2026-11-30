@@ -23,7 +23,8 @@ from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 from presynth.cancel import CancelBeforeSynthesis
 from presynth.workloads import Case, lowered, mqt_bench
 
-# Optimisation level, and the pass run before Qiskit's own stages (its pre_init stage).
+# Optimisation level, and the pass added to the end of Qiskit's pre_init stage, after its
+# own control-flow check.
 PIPELINES: dict[str, tuple[int, type[CancelBeforeSynthesis] | type[CommutativeInverseCancellation] | None]] = {
     "level1": (1, None),
     "level2": (2, None),
@@ -37,7 +38,7 @@ def pipeline(name: str, basis_gates: list[str], seed: int) -> StagedPassManager:
     level, first = PIPELINES[name]
     manager = generate_preset_pass_manager(optimization_level=level, basis_gates=basis_gates, seed_transpiler=seed)
     if first is not None:
-        manager.pre_init = PassManager([first()])
+        manager.pre_init.append(first())
     return manager
 
 
@@ -61,8 +62,8 @@ def in_virtual_order(compiled: QuantumCircuit) -> QuantumCircuit:
 def same_operator(reference: QuantumCircuit, candidate: QuantumCircuit, states: list[Statevector]) -> bool:
     """Equal output on every one of `states`, global phase included.
 
-    Random states stand in for the full operator, which takes minutes to build at ten qubits:
-    two different operators give the same output on a random state with probability zero.
+    Random states stand in for the full operator, which takes up to minutes to build at ten
+    qubits: two different operators give the same output on a random state with probability zero.
     """
     return all(np.allclose(s.evolve(reference).data, s.evolve(candidate).data) for s in states)
 

@@ -6,9 +6,10 @@ Two gate families have exact rules that cost the same whatever the number of con
 - phases: e^(i angle) on the basis states that match a bit pattern (z, s, t, p, cz, ccz,
   cp, mcphase, with any control states).
 
-rz, crz and rzz are diagonal, so they commute like phases, but they carry a global phase
-of their own and are never merged. Every other instruction commutes only with gates on
-other qubits, and collapses only with its exact inverse on the same qubits in the same order.
+rz, crz and rzz are diagonal, so they commute like phases, but none of them is one phase on
+one pattern (rz gives its two basis states opposite phases), so they are never merged. Every
+other instruction commutes only with gates on other qubits, and collapses only with its exact
+inverse on the same qubits in the same order.
 """
 
 import math

@@ -153,7 +153,7 @@ def test_other_gates_cancel_only_with_their_inverse_on_the_same_arguments():
 
 
 def test_a_multi_controlled_gate_with_ancilla_arguments_is_kept_whole():
-    # Deprecated since Qiskit 2.1, removed in 3.0: its last argument is an ancilla, not the target.
+    # Deprecated since Qiskit 2.1, to be removed in 3.0: its last argument is an ancilla, not the target.
     with pytest.deprecated_call():
         chain = MCXVChain(3)
     assert isinstance(classify(chain, tuple(range(chain.num_qubits))), Other)
