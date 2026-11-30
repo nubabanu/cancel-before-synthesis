@@ -1,0 +1,41 @@
+{
+ "date": "2026-11-30T01:19:18+00:00",
+ "python": "3.12.16",
+ "platform": "Windows-11-10.0.26200-SP0",
+ "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+ "packages": {
+  "qiskit": "2.6.2",
+  "mqt.bench": "2.4.0",
+  "numpy": "2.5.5"
+ },
+ "installed": [
+  "Pygments==2.21.0",
+  "ast_serialize==0.13.1",
+  "colorama==0.4.6",
+  "coverage==7.18.0",
+  "dill==0.4.1",
+  "hypothesis==6.170.24",
+  "iniconfig==2.3.1",
+  "librt==0.17.0",
+  "mqt-bench==2.4.0",
+  "mqt-core==4.2.1",
+  "mypy==2.4.1",
+  "mypy_extensions==1.2.0",
+  "nanobind-backend==1.0.0",
+  "networkx==3.7",
+  "numpy==2.5.5",
+  "packaging==26.4",
+  "pathspec==1.1.1",
+  "pip==26.3",
+  "pluggy==1.7.0",
+  "pytest==9.2.0",
+  "qiskit==2.6.2",
+  "ruff==0.17.6",
+  "rustworkx==0.18.1",
+  "scipy==1.18.1",
+  "sortedcontainers==2.4.0",
+  "stevedore==5.10.0",
+  "typing_extensions==4.16.0",
+  "vulture==2.16"
+ ]
+}

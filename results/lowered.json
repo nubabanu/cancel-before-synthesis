@@ -1,0 +1,798 @@
+{
+ "config": {
+  "qubits": [
+   3,
+   10
+  ],
+  "basis_gates": [
+   "cz",
+   "rz",
+   "sx",
+   "x"
+  ],
+  "pipelines": [
+   "level1",
+   "level2",
+   "level3",
+   "qiskit-cic+level3",
+   "pass+level3"
+  ],
+  "transpiler_seed": 2026,
+  "mqt_seed": 10,
+  "lowered_bits": [
+   4,
+   5,
+   6
+  ],
+  "statements": 3,
+  "random_states": 2,
+  "state_seed": 2026
+ },
+ "cases": [
+  {
+   "suite": "lowered",
+   "name": "fibonacci-repeated",
+   "qubits": 8,
+   "logical": {
+    "gates": 25,
+    "widest": 5
+   },
+   "after_pass": {
+    "gates": 13,
+    "widest": 5
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 251,
+     "depth": 1241,
+     "two_qubit_depth": 235,
+     "seconds": 0.0073,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 236,
+     "depth": 903,
+     "two_qubit_depth": 220,
+     "seconds": 0.0083,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 236,
+     "depth": 903,
+     "two_qubit_depth": 220,
+     "seconds": 0.0096,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 236,
+     "depth": 903,
+     "two_qubit_depth": 220,
+     "seconds": 0.045,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 88,
+     "depth": 340,
+     "two_qubit_depth": 84,
+     "seconds": 0.0063,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "fibonacci-phase-between",
+   "qubits": 8,
+   "logical": {
+    "gates": 33,
+    "widest": 5
+   },
+   "after_pass": {
+    "gates": 17,
+    "widest": 5
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 251,
+     "depth": 1241,
+     "two_qubit_depth": 235,
+     "seconds": 0.0063,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 236,
+     "depth": 906,
+     "two_qubit_depth": 220,
+     "seconds": 0.0083,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 236,
+     "depth": 906,
+     "two_qubit_depth": 220,
+     "seconds": 0.0095,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 236,
+     "depth": 906,
+     "two_qubit_depth": 220,
+     "seconds": 0.0737,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 88,
+     "depth": 344,
+     "two_qubit_depth": 84,
+     "seconds": 0.0061,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-repeated",
+   "qubits": 8,
+   "logical": {
+    "gates": 19,
+    "widest": 4
+   },
+   "after_pass": {
+    "gates": 11,
+    "widest": 4
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 151,
+     "depth": 729,
+     "two_qubit_depth": 138,
+     "seconds": 0.004,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 130,
+     "depth": 465,
+     "two_qubit_depth": 117,
+     "seconds": 0.006,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 130,
+     "depth": 465,
+     "two_qubit_depth": 117,
+     "seconds": 0.0069,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 52,
+     "depth": 183,
+     "two_qubit_depth": 47,
+     "seconds": 0.0678,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 52,
+     "depth": 183,
+     "two_qubit_depth": 47,
+     "seconds": 0.0049,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-phase-between",
+   "qubits": 8,
+   "logical": {
+    "gates": 27,
+    "widest": 4
+   },
+   "after_pass": {
+    "gates": 15,
+    "widest": 4
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 151,
+     "depth": 731,
+     "two_qubit_depth": 138,
+     "seconds": 0.0057,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 130,
+     "depth": 455,
+     "two_qubit_depth": 117,
+     "seconds": 0.0076,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 130,
+     "depth": 455,
+     "two_qubit_depth": 117,
+     "seconds": 0.0077,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 52,
+     "depth": 185,
+     "two_qubit_depth": 47,
+     "seconds": 0.1525,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 52,
+     "depth": 185,
+     "two_qubit_depth": 47,
+     "seconds": 0.0049,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "alternating",
+   "qubits": 8,
+   "logical": {
+    "gates": 23,
+    "widest": 5
+   },
+   "after_pass": {
+    "gates": 23,
+    "widest": 5
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 219,
+     "depth": 1080,
+     "two_qubit_depth": 204,
+     "seconds": 0.0058,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 201,
+     "depth": 759,
+     "two_qubit_depth": 186,
+     "seconds": 0.0079,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 201,
+     "depth": 759,
+     "two_qubit_depth": 186,
+     "seconds": 0.0088,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 201,
+     "depth": 759,
+     "two_qubit_depth": 186,
+     "seconds": 0.0671,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 201,
+     "depth": 759,
+     "two_qubit_depth": 186,
+     "seconds": 0.0088,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "fibonacci-repeated",
+   "qubits": 9,
+   "logical": {
+    "gates": 32,
+    "widest": 6
+   },
+   "after_pass": {
+    "gates": 16,
+    "widest": 6
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 479,
+     "depth": 2495,
+     "two_qubit_depth": 458,
+     "seconds": 0.0119,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 464,
+     "depth": 1942,
+     "two_qubit_depth": 443,
+     "seconds": 0.0138,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 458,
+     "depth": 1915,
+     "two_qubit_depth": 437,
+     "seconds": 0.0192,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 458,
+     "depth": 1915,
+     "two_qubit_depth": 437,
+     "seconds": 0.018,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 172,
+     "depth": 711,
+     "two_qubit_depth": 163,
+     "seconds": 0.0082,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "fibonacci-phase-between",
+   "qubits": 9,
+   "logical": {
+    "gates": 42,
+    "widest": 6
+   },
+   "after_pass": {
+    "gates": 21,
+    "widest": 6
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 479,
+     "depth": 2495,
+     "two_qubit_depth": 458,
+     "seconds": 0.0125,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 464,
+     "depth": 1942,
+     "two_qubit_depth": 443,
+     "seconds": 0.014,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 458,
+     "depth": 1915,
+     "two_qubit_depth": 437,
+     "seconds": 0.0178,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 458,
+     "depth": 1915,
+     "two_qubit_depth": 437,
+     "seconds": 0.0182,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 172,
+     "depth": 709,
+     "two_qubit_depth": 163,
+     "seconds": 0.0084,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-repeated",
+   "qubits": 9,
+   "logical": {
+    "gates": 44,
+    "widest": 6
+   },
+   "after_pass": {
+    "gates": 20,
+    "widest": 6
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 695,
+     "depth": 3609,
+     "two_qubit_depth": 665,
+     "seconds": 0.0194,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 668,
+     "depth": 2803,
+     "two_qubit_depth": 644,
+     "seconds": 0.0193,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 635,
+     "depth": 2647,
+     "two_qubit_depth": 611,
+     "seconds": 0.0259,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 635,
+     "depth": 2647,
+     "two_qubit_depth": 611,
+     "seconds": 0.0264,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 255,
+     "depth": 1073,
+     "two_qubit_depth": 245,
+     "seconds": 0.0145,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-phase-between",
+   "qubits": 9,
+   "logical": {
+    "gates": 54,
+    "widest": 6
+   },
+   "after_pass": {
+    "gates": 25,
+    "widest": 6
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 695,
+     "depth": 3611,
+     "two_qubit_depth": 665,
+     "seconds": 0.0175,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 668,
+     "depth": 2808,
+     "two_qubit_depth": 644,
+     "seconds": 0.0203,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 635,
+     "depth": 2652,
+     "two_qubit_depth": 611,
+     "seconds": 0.0241,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 635,
+     "depth": 2652,
+     "two_qubit_depth": 611,
+     "seconds": 0.0259,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 255,
+     "depth": 1075,
+     "two_qubit_depth": 245,
+     "seconds": 0.014,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "alternating",
+   "qubits": 9,
+   "logical": {
+    "gates": 36,
+    "widest": 6
+   },
+   "after_pass": {
+    "gates": 36,
+    "widest": 6
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 543,
+     "depth": 2818,
+     "two_qubit_depth": 519,
+     "seconds": 0.0143,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 523,
+     "depth": 2183,
+     "two_qubit_depth": 501,
+     "seconds": 0.0155,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 505,
+     "depth": 2099,
+     "two_qubit_depth": 483,
+     "seconds": 0.0194,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 505,
+     "depth": 2099,
+     "two_qubit_depth": 483,
+     "seconds": 0.0201,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 505,
+     "depth": 2099,
+     "two_qubit_depth": 483,
+     "seconds": 0.0201,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "fibonacci-repeated",
+   "qubits": 10,
+   "logical": {
+    "gates": 45,
+    "widest": 7
+   },
+   "after_pass": {
+    "gates": 21,
+    "widest": 7
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 973,
+     "depth": 5066,
+     "two_qubit_depth": 907,
+     "seconds": 0.0229,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 916,
+     "depth": 3710,
+     "two_qubit_depth": 856,
+     "seconds": 0.0307,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 895,
+     "depth": 3616,
+     "two_qubit_depth": 835,
+     "seconds": 0.0294,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 895,
+     "depth": 3616,
+     "two_qubit_depth": 835,
+     "seconds": 0.0314,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 343,
+     "depth": 1408,
+     "two_qubit_depth": 325,
+     "seconds": 0.0145,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "fibonacci-phase-between",
+   "qubits": 10,
+   "logical": {
+    "gates": 57,
+    "widest": 7
+   },
+   "after_pass": {
+    "gates": 27,
+    "widest": 7
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 973,
+     "depth": 5068,
+     "two_qubit_depth": 907,
+     "seconds": 0.0272,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 916,
+     "depth": 3710,
+     "two_qubit_depth": 856,
+     "seconds": 0.0273,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 895,
+     "depth": 3617,
+     "two_qubit_depth": 835,
+     "seconds": 0.0351,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 895,
+     "depth": 3617,
+     "two_qubit_depth": 835,
+     "seconds": 0.0347,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 343,
+     "depth": 1413,
+     "two_qubit_depth": 325,
+     "seconds": 0.0183,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-repeated",
+   "qubits": 10,
+   "logical": {
+    "gates": 45,
+    "widest": 7
+   },
+   "after_pass": {
+    "gates": 21,
+    "widest": 7
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 911,
+     "depth": 4694,
+     "two_qubit_depth": 845,
+     "seconds": 0.0237,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 878,
+     "depth": 3601,
+     "two_qubit_depth": 824,
+     "seconds": 0.0249,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 845,
+     "depth": 3441,
+     "two_qubit_depth": 791,
+     "seconds": 0.0311,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 845,
+     "depth": 3441,
+     "two_qubit_depth": 791,
+     "seconds": 0.0328,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 333,
+     "depth": 1367,
+     "two_qubit_depth": 313,
+     "seconds": 0.0164,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-phase-between",
+   "qubits": 10,
+   "logical": {
+    "gates": 57,
+    "widest": 7
+   },
+   "after_pass": {
+    "gates": 27,
+    "widest": 7
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 911,
+     "depth": 4696,
+     "two_qubit_depth": 845,
+     "seconds": 0.0203,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 878,
+     "depth": 3598,
+     "two_qubit_depth": 824,
+     "seconds": 0.0229,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 845,
+     "depth": 3438,
+     "two_qubit_depth": 791,
+     "seconds": 0.0291,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 845,
+     "depth": 3438,
+     "two_qubit_depth": 791,
+     "seconds": 0.0322,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 333,
+     "depth": 1364,
+     "two_qubit_depth": 313,
+     "seconds": 0.0151,
+     "equal_from_zero": true
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "alternating",
+   "qubits": 10,
+   "logical": {
+    "gates": 45,
+    "widest": 7
+   },
+   "after_pass": {
+    "gates": 45,
+    "widest": 7
+   },
+   "pass_exact": true,
+   "pipelines": {
+    "level1": {
+     "two_qubit": 949,
+     "depth": 4932,
+     "two_qubit_depth": 885,
+     "seconds": 0.0242,
+     "equal_from_zero": true
+    },
+    "level2": {
+     "two_qubit": 902,
+     "depth": 3675,
+     "two_qubit_depth": 846,
+     "seconds": 0.0272,
+     "equal_from_zero": true
+    },
+    "level3": {
+     "two_qubit": 875,
+     "depth": 3549,
+     "two_qubit_depth": 819,
+     "seconds": 0.0311,
+     "equal_from_zero": true
+    },
+    "qiskit-cic+level3": {
+     "two_qubit": 875,
+     "depth": 3549,
+     "two_qubit_depth": 819,
+     "seconds": 0.0309,
+     "equal_from_zero": true
+    },
+    "pass+level3": {
+     "two_qubit": 875,
+     "depth": 3549,
+     "two_qubit_depth": 819,
+     "seconds": 0.0314,
+     "equal_from_zero": true
+    }
+   }
+  }
+ ]
+}

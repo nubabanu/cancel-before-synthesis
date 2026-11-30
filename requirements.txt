@@ -1,0 +1,3 @@
+qiskit==2.6.2
+mqt.bench==2.4.0
+numpy==2.5.5

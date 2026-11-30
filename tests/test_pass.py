@@ -1,0 +1,175 @@
+import math
+
+from hypothesis import given, settings
+from hypothesis import strategies as st
+from qiskit import QuantumCircuit
+from qiskit.circuit import Gate, Parameter
+from qiskit.circuit.library import CRYGate, HGate, MCPhaseGate, MCXGate, RZGate, SXGate, TGate
+from qiskit.quantum_info import Operator
+from qiskit.transpiler import PassManager
+from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
+
+from presynth.cancel import CancelBeforeSynthesis
+
+BASIS = ["cz", "rz", "sx", "x"]
+
+
+def run(circuit: QuantumCircuit) -> QuantumCircuit:
+    out = PassManager([CancelBeforeSynthesis()]).run(circuit)
+    assert Operator(out) == Operator(circuit)
+    return out
+
+
+def test_toffolis_cancel_across_a_phase_on_a_control():
+    circuit = QuantumCircuit(3)
+    circuit.ccx(0, 1, 2)
+    circuit.t(0)
+    circuit.ccx(0, 1, 2)
+    assert dict(run(circuit).count_ops()) == {"t": 1}
+
+
+def test_size_does_not_matter():
+    circuit = QuantumCircuit(8)
+    circuit.mcx(list(range(6)), 6)
+    circuit.cx(0, 7)
+    circuit.rz(0.3, 3)
+    circuit.append(MCPhaseGate(0.5, 3), [1, 2, 4, 7])
+    circuit.mcx(list(range(6)), 6)
+    assert run(circuit).count_ops().get("mcx", 0) == 0
+
+
+def test_a_gate_on_the_target_blocks():
+    circuit = QuantumCircuit(3)
+    circuit.ccx(0, 1, 2)
+    circuit.h(2)
+    circuit.ccx(0, 1, 2)
+    assert run(circuit).size() == 3
+
+
+def test_open_and_closed_controls_do_not_cancel():
+    circuit = QuantumCircuit(5)
+    circuit.append(MCXGate(4, ctrl_state=5), range(5))
+    circuit.append(MCXGate(4, ctrl_state=10), range(5))
+    assert run(circuit).size() == 2
+
+
+def test_the_order_of_the_controls_does_not_matter():
+    circuit = QuantumCircuit(5)
+    circuit.append(MCXGate(4, ctrl_state=0b0011), [0, 1, 2, 3, 4])
+    circuit.append(MCXGate(4, ctrl_state=0b1100), [2, 3, 0, 1, 4])
+    assert run(circuit).size() == 0
+
+
+def test_nested_compute_and_uncompute_vanish_in_one_pass():
+    circuit = QuantumCircuit(4)
+    circuit.ccx(0, 1, 2)
+    circuit.ccx(2, 0, 3)
+    circuit.s(3)
+    circuit.sdg(3)
+    circuit.ccx(2, 0, 3)
+    circuit.ccx(0, 1, 2)
+    assert run(circuit).size() == 0
+
+
+def test_phases_on_one_pattern_merge():
+    circuit = QuantumCircuit(3)
+    circuit.cp(0.25, 0, 1)
+    circuit.cx(0, 2)
+    circuit.cp(0.5, 1, 0)
+    assert dict(run(circuit).count_ops()) == {"cp": 1, "cx": 1}
+
+
+def test_phases_that_add_to_two_pi_vanish():
+    circuit = QuantumCircuit(5)
+    circuit.append(MCPhaseGate(math.pi, 3, ctrl_state=2), range(4))
+    circuit.ccx(0, 1, 4)
+    circuit.append(MCPhaseGate(math.pi, 3, ctrl_state=2), range(4))
+    assert dict(run(circuit).count_ops()) == {"ccx": 1}
+
+
+def test_a_measurement_blocks():
+    circuit = QuantumCircuit(2, 1)
+    circuit.cx(0, 1)
+    circuit.measure(1, 0)
+    circuit.cx(0, 1)
+    out = PassManager([CancelBeforeSynthesis()]).run(circuit)
+    assert dict(out.count_ops()) == {"cx": 2, "measure": 1}
+
+
+def test_unbound_parameters_cancel_only_as_exact_inverses():
+    theta = Parameter("theta")
+    circuit = QuantumCircuit(1)
+    circuit.rz(theta, 0)
+    circuit.rz(-theta, 0)
+    circuit.p(theta, 0)
+    circuit.p(theta, 0)
+    out = PassManager([CancelBeforeSynthesis()]).run(circuit)
+    assert dict(out.count_ops()) == {"p": 2}
+
+
+def test_it_runs_as_the_first_stage_of_the_stock_pipeline():
+    circuit = QuantumCircuit(7)
+    circuit.mcx(list(range(5)), 5)
+    circuit.cx(5, 6)
+    circuit.mcx(list(range(5)), 5)
+    circuit.mcx(list(range(5)), 5)
+    circuit.t(6)
+    circuit.mcx(list(range(5)), 5)
+    stock = generate_preset_pass_manager(optimization_level=3, basis_gates=BASIS, seed_transpiler=1)
+    with_pass = generate_preset_pass_manager(optimization_level=3, basis_gates=BASIS, seed_transpiler=1)
+    with_pass.pre_init = PassManager([CancelBeforeSynthesis()])
+    assert with_pass.run(circuit).num_nonlocal_gates() < stock.run(circuit).num_nonlocal_gates()
+
+
+QUBITS = 5
+
+
+@st.composite
+def _gate(draw: st.DrawFn) -> Gate:
+    angle = draw(st.sampled_from([math.pi, math.pi / 4, -math.pi / 4, 0.3, -0.3, 1.1]))
+    controls = draw(st.integers(1, QUBITS - 1))
+    state = draw(st.integers(0, 2**controls - 1))
+    return draw(
+        st.sampled_from(
+            [
+                MCXGate(controls, ctrl_state=state),
+                MCPhaseGate(angle, controls, ctrl_state=state),
+                RZGate(angle),
+                CRYGate(angle),
+                HGate(),
+                SXGate(),
+                TGate(),
+            ]
+        )
+    )
+
+
+@st.composite
+def _circuits(draw: st.DrawFn) -> QuantumCircuit:
+    """Random gates from every family, then the inverse of a random stretch of them in
+    reverse with t gates mixed in, so there is something to cancel."""
+    circuit = QuantumCircuit(QUBITS)
+    for _ in range(draw(st.integers(1, 12))):
+        gate = draw(_gate())
+        circuit.append(gate, draw(st.permutations(range(QUBITS)))[: gate.num_qubits])
+    start = draw(st.integers(0, circuit.size()))
+    mirror = circuit.copy_empty_like()
+    for instruction in reversed(circuit.data[start:]):
+        mirror.append(instruction.operation.inverse(), instruction.qubits)
+        if draw(st.booleans()):
+            mirror.t(draw(st.integers(0, QUBITS - 1)))
+    return circuit.compose(mirror)
+
+
+@settings(max_examples=400, deadline=None)
+@given(_circuits())
+def test_the_output_equals_the_input_as_an_operator(circuit):
+    out = run(circuit)
+    assert out.size() <= circuit.size()
+
+
+@settings(max_examples=400, deadline=None)
+@given(_circuits())
+def test_one_sweep_is_enough(circuit):
+    once = run(circuit)
+    assert run(once).size() == once.size()

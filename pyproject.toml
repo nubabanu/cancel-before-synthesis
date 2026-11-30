@@ -1,0 +1,58 @@
+[project]
+name = "cancel-before-synthesis"
+version = "1.0.0"
+description = "What an exact cancellation pass saves when it runs before Qiskit splits multi-controlled gates, and where it saves nothing."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "E", "W", "F", "I", "B", "UP", "SIM", "C4", "RET", "ARG", "ERA", "T20", "PL", "RUF", "C90", "PTH", "DTZ",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+# Tests compare against literal gate counts; the scripts report on the terminal.
+"tests/*" = ["PLR2004"]
+"scripts/*" = ["T201"]
+
+[tool.typos.default]
+# The German summary of the README.
+extend-ignore-re = ['(?s)\*\*Kurz auf Deutsch\.\*\*.*?\n\n']
+
+[tool.typos.default.extend-words]
+# Robert Wille, an author of MQT Bench.
+Wille = "Wille"
+
+[tool.mypy]
+strict = true
+files = ["presynth", "scripts"]
+
+[[tool.mypy.overrides]]
+# Qiskit ships no type information (no py.typed marker), so its names are Any here.
+module = ["qiskit", "qiskit.*"]
+ignore_missing_imports = true
+
+[tool.vulture]
+min_confidence = 80
+paths = ["presynth", "scripts", "tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["presynth"]
+
+[tool.coverage.report]
+# 80 % on 30 Nov 2026 (run.py's command line and the MQT Bench loader run in CI's smoke
+# step, not under the tests). The floor is the multiple of 5 at least one point below.
+# Raise it when tests are added; never lower it.
+fail_under = 75
