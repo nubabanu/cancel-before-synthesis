@@ -4,7 +4,7 @@ from qiskit.quantum_info import Operator
 from presynth.run import in_virtual_order, pipeline
 
 
-def test_relabelled_qubits_are_put_back_in_order():
+def test_relabelled_qubits_are_put_back_in_order() -> None:
     circuit = QuantumCircuit(3)
     circuit.h(0)
     circuit.t(1)

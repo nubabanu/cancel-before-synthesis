@@ -38,14 +38,14 @@ def _level(level: int, **options: Any) -> Any:
 
 
 @pytest.mark.parametrize("level", [2, 3])
-def test_levels_two_and_three_synthesise_before_they_cancel(level):
+def test_levels_two_and_three_synthesise_before_they_cancel(level: int) -> None:
     passes = list(_names(_level(level).init.to_flow_controller()))
     synthesis = passes.index(HighLevelSynthesis.__name__)
     assert synthesis < passes.index(InverseCancellation.__name__)
     assert synthesis < passes.index(CommutativeCancellation.__name__)
 
 
-def test_level_one_cancels_neighbours_first_but_only_from_its_list():
+def test_level_one_cancels_neighbours_first_but_only_from_its_list() -> None:
     level1 = _level(1)
     assert level1.run(_pair(CCXGate())).num_nonlocal_gates() == 0
     assert level1.run(_pair(C3XGate())).num_nonlocal_gates() == 0
@@ -53,7 +53,7 @@ def test_level_one_cancels_neighbours_first_but_only_from_its_list():
     assert level1.run(_pair(MCXGate(4))).num_nonlocal_gates() > 0
 
 
-def test_level_one_cancels_only_neighbours():
+def test_level_one_cancels_only_neighbours() -> None:
     circuit = QuantumCircuit(3)
     circuit.ccx(0, 1, 2)
     circuit.t(0)
@@ -61,23 +61,23 @@ def test_level_one_cancels_only_neighbours():
     assert _level(1).run(circuit).num_nonlocal_gates() > 0
 
 
-def test_level_one_with_a_coupling_map_synthesises_first():
+def test_level_one_with_a_coupling_map_synthesises_first() -> None:
     level1 = _level(1, coupling_map=CouplingMap.from_line(4))
     assert level1.run(_pair(CCXGate())).num_nonlocal_gates() > 0
 
 
-def test_six_controls_cost_dozens_of_two_qubit_gates():
+def test_six_controls_cost_dozens_of_two_qubit_gates() -> None:
     circuit = QuantumCircuit(8)
     circuit.mcx(list(range(6)), 6)
     assert _level(3).run(circuit).num_nonlocal_gates() >= 24
 
 
 @pytest.mark.parametrize("level", [0, 1, 2, 3])
-def test_commutative_inverse_cancellation_is_in_no_level(level):
+def test_commutative_inverse_cancellation_is_in_no_level(level: int) -> None:
     assert CommutativeInverseCancellation.__name__ not in set(_names(_level(level).to_flow_controller()))
 
 
-def test_commutative_inverse_cancellation_stops_at_four_qubits():
+def test_commutative_inverse_cancellation_stops_at_four_qubits() -> None:
     for controls, cancelled in ((3, True), (4, False)):
         circuit = QuantumCircuit(controls + 2)
         circuit.mcx(list(range(controls)), controls)

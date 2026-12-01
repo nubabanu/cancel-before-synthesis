@@ -9,14 +9,14 @@ from presynth.cancel import CancelBeforeSynthesis
 from presynth.workloads import PREDICATES, NotUnitaryError, conditionals, oracle, to_logical, true_values
 
 
-def test_the_predicates_mark_the_values_the_tutorials_list():
+def test_the_predicates_mark_the_values_the_tutorials_list() -> None:
     assert true_values("fibonacci", 4) == [2, 3, 5, 8, 13]
     assert true_values("cantor", 5) == [0, 2, 6, 8, 18, 20, 24, 26]
 
 
 @pytest.mark.parametrize("predicate", PREDICATES)
 @pytest.mark.parametrize("bits", [4, 5])
-def test_the_oracle_computes_the_predicate(predicate, bits):
+def test_the_oracle_computes_the_predicate(predicate: str, bits: int) -> None:
     gate = oracle(predicate, bits)
     marked = set(true_values(predicate, bits))
     for x in range(2**bits):
@@ -24,7 +24,7 @@ def test_the_oracle_computes_the_predicate(predicate, bits):
         assert out.equiv(Statevector.from_int(x + (2**bits if x in marked else 0), 2 ** (bits + 1)))
 
 
-def test_each_statement_flips_its_own_output_bit_and_frees_the_ancilla():
+def test_each_statement_flips_its_own_output_bit_and_frees_the_ancilla() -> None:
     bits, statements = 4, 3
     program = conditionals(["fibonacci"] * statements, bits, phase_between=False)
     marked = true_values("fibonacci", bits)
@@ -36,7 +36,7 @@ def test_each_statement_flips_its_own_output_bit_and_frees_the_ancilla():
 
 
 @pytest.mark.parametrize("phase_between", [False, True])
-def test_the_pass_keeps_exactly_one_compute_and_one_uncompute(phase_between):
+def test_the_pass_keeps_exactly_one_compute_and_one_uncompute(phase_between: bool) -> None:
     bits, statements = 5, 3
     program = conditionals(["cantor"] * statements, bits, phase_between=phase_between)
     terms = len(oracle("cantor", bits).definition.data)
@@ -48,7 +48,7 @@ def test_the_pass_keeps_exactly_one_compute_and_one_uncompute(phase_between):
         assert reduced.count_ops()["p"] == bits
 
 
-def test_composite_gates_are_expanded_and_multi_controlled_gates_stay_whole():
+def test_composite_gates_are_expanded_and_multi_controlled_gates_stay_whole() -> None:
     circuit = QuantumCircuit(5, 5)
     circuit.append(QFTGate(3), [0, 1, 2])
     circuit.mcx([0, 1, 2, 3], 4)
@@ -60,7 +60,7 @@ def test_composite_gates_are_expanded_and_multi_controlled_gates_stay_whole():
     assert Operator(logical) == Operator(circuit.remove_final_measurements(inplace=False).decompose(["qft"]))
 
 
-def test_a_measurement_inside_the_circuit_is_refused():
+def test_a_measurement_inside_the_circuit_is_refused() -> None:
     circuit = QuantumCircuit(1, 1)
     circuit.measure(0, 0)
     circuit.x(0)

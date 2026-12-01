@@ -21,7 +21,7 @@ def run(circuit: QuantumCircuit) -> QuantumCircuit:
     return out
 
 
-def test_toffolis_cancel_across_a_phase_on_a_control():
+def test_toffolis_cancel_across_a_phase_on_a_control() -> None:
     circuit = QuantumCircuit(3)
     circuit.ccx(0, 1, 2)
     circuit.t(0)
@@ -29,7 +29,7 @@ def test_toffolis_cancel_across_a_phase_on_a_control():
     assert dict(run(circuit).count_ops()) == {"t": 1}
 
 
-def test_size_does_not_matter():
+def test_size_does_not_matter() -> None:
     circuit = QuantumCircuit(8)
     circuit.mcx(list(range(6)), 6)
     circuit.cx(0, 7)
@@ -39,7 +39,7 @@ def test_size_does_not_matter():
     assert run(circuit).count_ops().get("mcx", 0) == 0
 
 
-def test_a_gate_on_the_target_blocks():
+def test_a_gate_on_the_target_blocks() -> None:
     circuit = QuantumCircuit(3)
     circuit.ccx(0, 1, 2)
     circuit.h(2)
@@ -47,21 +47,21 @@ def test_a_gate_on_the_target_blocks():
     assert run(circuit).size() == 3
 
 
-def test_open_and_closed_controls_do_not_cancel():
+def test_open_and_closed_controls_do_not_cancel() -> None:
     circuit = QuantumCircuit(5)
     circuit.append(MCXGate(4, ctrl_state=5), range(5))
     circuit.append(MCXGate(4, ctrl_state=10), range(5))
     assert run(circuit).size() == 2
 
 
-def test_the_order_of_the_controls_does_not_matter():
+def test_the_order_of_the_controls_does_not_matter() -> None:
     circuit = QuantumCircuit(5)
     circuit.append(MCXGate(4, ctrl_state=0b0011), [0, 1, 2, 3, 4])
     circuit.append(MCXGate(4, ctrl_state=0b1100), [2, 3, 0, 1, 4])
     assert run(circuit).size() == 0
 
 
-def test_nested_compute_and_uncompute_vanish_in_one_pass():
+def test_nested_compute_and_uncompute_vanish_in_one_pass() -> None:
     circuit = QuantumCircuit(4)
     circuit.ccx(0, 1, 2)
     circuit.ccx(2, 0, 3)
@@ -72,7 +72,7 @@ def test_nested_compute_and_uncompute_vanish_in_one_pass():
     assert run(circuit).size() == 0
 
 
-def test_phases_on_one_pattern_merge():
+def test_phases_on_one_pattern_merge() -> None:
     circuit = QuantumCircuit(3)
     circuit.cp(0.25, 0, 1)
     circuit.cx(0, 2)
@@ -80,7 +80,7 @@ def test_phases_on_one_pattern_merge():
     assert dict(run(circuit).count_ops()) == {"cp": 1, "cx": 1}
 
 
-def test_phases_that_add_to_two_pi_vanish():
+def test_phases_that_add_to_two_pi_vanish() -> None:
     circuit = QuantumCircuit(5)
     circuit.append(MCPhaseGate(math.pi, 3, ctrl_state=2), range(4))
     circuit.ccx(0, 1, 4)
@@ -88,7 +88,7 @@ def test_phases_that_add_to_two_pi_vanish():
     assert dict(run(circuit).count_ops()) == {"ccx": 1}
 
 
-def test_a_measurement_blocks():
+def test_a_measurement_blocks() -> None:
     circuit = QuantumCircuit(2, 1)
     circuit.cx(0, 1)
     circuit.measure(1, 0)
@@ -97,7 +97,7 @@ def test_a_measurement_blocks():
     assert dict(out.count_ops()) == {"cx": 2, "measure": 1}
 
 
-def test_unbound_parameters_cancel_only_as_exact_inverses():
+def test_unbound_parameters_cancel_only_as_exact_inverses() -> None:
     theta = Parameter("theta")
     circuit = QuantumCircuit(1)
     circuit.rz(theta, 0)
@@ -108,7 +108,7 @@ def test_unbound_parameters_cancel_only_as_exact_inverses():
     assert dict(out.count_ops()) == {"p": 2}
 
 
-def test_it_runs_as_the_first_stage_of_the_stock_pipeline():
+def test_it_runs_as_the_first_stage_of_the_stock_pipeline() -> None:
     circuit = QuantumCircuit(7)
     circuit.mcx(list(range(5)), 5)
     circuit.cx(5, 6)
@@ -161,13 +161,13 @@ def _circuits(draw: st.DrawFn) -> QuantumCircuit:
 
 @settings(max_examples=400, deadline=None)
 @given(_circuits())
-def test_the_output_equals_the_input_as_an_operator(circuit):
+def test_the_output_equals_the_input_as_an_operator(circuit: QuantumCircuit) -> None:
     out = run(circuit)
     assert out.size() <= circuit.size()
 
 
 @settings(max_examples=400, deadline=None)
 @given(_circuits())
-def test_one_sweep_is_enough(circuit):
+def test_one_sweep_is_enough(circuit: QuantumCircuit) -> None:
     once = run(circuit)
     assert run(once).size() == once.size()

@@ -156,12 +156,15 @@ Hooks: basic file checks, ruff (lint and format), typos (report only; the German
 history in CI). Rejected: a Makefile, which runs only when someone remembers it; pre-commit.ci, which needs
 a GitHub App with write access.
 
-### ruff with the full rule set, mypy --strict, vulture
+### ruff with the full rule set, mypy --strict, vulture, import-linter
 
 ruff covers lint, import order, formatting, modern syntax, complexity (at most 10 per function) and dead
-commented-out code in one tool. mypy runs in strict mode; Qiskit ships no type information, so its names
+commented-out code in one tool. mypy runs in strict mode across `presynth`, `scripts`, and `tests`
+(`presynth/py.typed` marks the package as typed); Qiskit ships no type information, so its names
 are `Any`, and the one `type: ignore[misc]` is for subclassing Qiskit's untyped `TransformationPass`.
-vulture finds unused code at 80 % confidence. mypy and vulture need the installed packages, so they run in
+vulture finds unused code at 80 % confidence. `import-linter` enforces the three-layer architecture
+(`run -> cancel | workloads -> rules`) and mutual independence between `presynth.cancel` and
+`presynth.workloads`. mypy, vulture, and `import-linter` need the installed packages, so they run in
 the test job. Rejected: flake8, isort and black, three tools for what ruff does alone; pyright, a second
 type checker with its own Node runtime.
 

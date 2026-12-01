@@ -12,6 +12,7 @@ pip install pre-commit==4.7.0 && pre-commit install  # hooks run before every co
 pytest -q
 coverage run -m pytest -q && coverage report         # with coverage, as in CI
 mypy && vulture                                      # types, dead code
+PYTHONPATH=. lint-imports                            # module boundaries
 python scripts/make_tables.py --check                # the README matches results/
 pre-commit run --all-files                           # every hook, as CI runs them
 ```

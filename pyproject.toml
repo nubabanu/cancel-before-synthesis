@@ -36,7 +36,7 @@ Wille = "Wille"
 
 [tool.mypy]
 strict = true
-files = ["presynth", "scripts"]
+files = ["presynth", "scripts", "tests"]
 
 [[tool.mypy.overrides]]
 # Qiskit ships no type information (no py.typed marker), so its names are Any here.
@@ -46,6 +46,27 @@ ignore_missing_imports = true
 [tool.vulture]
 min_confidence = 80
 paths = ["presynth", "scripts", "tests"]
+
+[tool.importlinter]
+root_packages = ["presynth"]
+
+[[tool.importlinter.contracts]]
+name = "Benchmark runner sits above transpiler pass and workload builders, which sit above gate rules"
+type = "layers"
+containers = ["presynth"]
+layers = [
+    "run",
+    "cancel | workloads",
+    "rules",
+]
+
+[[tool.importlinter.contracts]]
+name = "Transpiler pass and benchmark workloads stay mutually independent"
+type = "independence"
+modules = [
+    "presynth.cancel",
+    "presynth.workloads",
+]
 
 [tool.coverage.run]
 branch = true
