@@ -197,7 +197,8 @@ A tag can be moved to other code; a commit SHA cannot. Every action in the workf
 `.pre-commit-config.yaml` is pinned to a commit, with the tag as a comment, and Dependabot updates both. Every checkout sets `persist-credentials: false`, since no job pushes, and every job may only
 read the repository; only CodeQL may also write its findings (`security-events: write`).
 
-### AGENTS.md
+### CONTRIBUTING.md
 
-The contributor guide (setup, checks, layout, rules for a change) is `AGENTS.md`, the file name coding
-tools read too, so there is one guide for everyone.
+The contributor guide (setup, checks, layout, rules for every change) is `CONTRIBUTING.md`, the file
+GitHub links when someone opens an issue or a pull request. Rejected: rules spread over the README,
+where nobody looks for them before a change.

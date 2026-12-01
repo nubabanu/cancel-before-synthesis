@@ -33,11 +33,9 @@ pre-commit run --all-files                           # every hook, as CI runs th
 - Result files are written by the code. Never edit one by hand; run the code again.
 - A change to the pass needs a test that fails without it.
 - No dead code: no unused functions, arguments, settings or commented-out code.
-- Comments say why, not what: no section banners, no emoji, no docstrings that repeat the signature.
+- Comments say why the code does something, not what it does.
 - A new dependency, tool, limit or threshold gets a short entry in DECISIONS.md: why, and which
   alternative was rejected. After a change to `requirements*.txt`, rebuild the lock with the command at
   the top of `requirements.lock`, and run the benchmark again.
 - A change to `.pre-commit-config.yaml` pins each hook to a commit SHA with its tag as a comment
   (`pre-commit autoupdate --freeze`).
-- Commits are authored as `Zuhal Karadavut <94466074+zuhalsicim@users.noreply.github.com>`; a message says
-  what changed and why, with no trailers.

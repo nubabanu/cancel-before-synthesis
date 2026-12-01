@@ -209,7 +209,7 @@ python scripts/make_tables.py                     # writes the answer and the re
 python scripts/make_tables.py --check             # what CI runs
 ```
 
-How to work on the code: [AGENTS.md](AGENTS.md). Why each choice: [DECISIONS.md](DECISIONS.md).
+How to work on the code: [CONTRIBUTING.md](CONTRIBUTING.md). Why each choice: [DECISIONS.md](DECISIONS.md).
 
 ## Sources
 
