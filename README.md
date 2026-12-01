@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/zuhalsicim/cancel-before-synthesis/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhalsicim/cancel-before-synthesis/actions/workflows/ci.yml)
 
+**Project page & proof:** [zuhalsicimkaradavut.com/projects/cancel-before-synthesis](https://zuhalsicimkaradavut.com/projects/cancel-before-synthesis/) · **Author:** [Zuhal Karadavut (Zuhal Sicim · @zuhalsicim)](https://zuhalsicimkaradavut.com)
+
 <!-- answer:begin -->
 Does an exact cancellation pass save two-qubit gates if it runs before Qiskit splits
 multi-controlled gates into one- and two-qubit gates? On standard benchmark circuits almost never.
