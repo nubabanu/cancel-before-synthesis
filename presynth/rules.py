@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Which gates commute, and which pairs collapse to fewer gates.
 
 Two gate families have exact rules that cost the same whatever the number of controls:

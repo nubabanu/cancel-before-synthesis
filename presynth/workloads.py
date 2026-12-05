@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The circuits the pass is measured on: MQT Bench, and compute-use-uncompute programs."""
 
 import math

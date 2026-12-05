@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Compile every case with every pipeline, check each output, write the result files.
 
 python -m presynth.run --config configs/full.json --results results

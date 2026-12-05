@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """What the README says about Qiskit 2.6.2. These fail if a Qiskit update changes it."""
 
 from collections.abc import Iterator
