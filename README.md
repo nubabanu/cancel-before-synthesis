@@ -222,4 +222,8 @@ How to work on the code: [CONTRIBUTING.md](CONTRIBUTING.md). Why each choice: [D
   for Quantum Computing. Quantum 7, 1062 (2023).
 - Qiskit 2.6.2, the preset stages: `qiskit/transpiler/preset_passmanagers/builtin_plugins.py`.
 
+## Formal verification (Lean 4)
+
+Semantics preservation and non-increasing gate count for the commutation-and-cancellation model (self-inverse gates, disjoint-wire commutation, and peephole cancellation) are machine-checked constructively in [`Finitum/Operators.lean`](https://github.com/Scientia-finita/proofs/blob/main/Finitum/Operators.lean) (0 `sorry`, 0 `Classical.choice`).
+
 MIT License.
