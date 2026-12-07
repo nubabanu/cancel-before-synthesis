@@ -3,16 +3,18 @@
 
 import math
 
+import numpy as np
 from hypothesis import given, settings
 from hypothesis import strategies as st
 from qiskit import QuantumCircuit
 from qiskit.circuit import Gate, Parameter
 from qiskit.circuit.library import CRYGate, HGate, MCPhaseGate, MCXGate, RZGate, SXGate, TGate
-from qiskit.quantum_info import Operator
+from qiskit.quantum_info import Operator, Statevector
 from qiskit.transpiler import PassManager
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
 from presynth.cancel import CancelBeforeSynthesis
+from presynth.rules import ANGLE_ATOL
 
 BASIS = ["cz", "rz", "sx", "x"]
 QUBITS = 5
@@ -98,6 +100,47 @@ def test_a_measurement_blocks() -> None:
     circuit.cx(0, 1)
     out = PassManager([CancelBeforeSynthesis()]).run(circuit)
     assert dict(out.count_ops()) == {"cx": 2, "measure": 1}
+
+
+def _same_state(circuit: QuantumCircuit, out: QuantumCircuit, binding: dict[Parameter, float]) -> None:
+    """Amplitudes, not ``Statevector.equiv``: equiv treats a global phase as equality."""
+    initial = Statevector.from_label("+" * circuit.num_qubits)
+    before = initial.evolve(circuit.assign_parameters(binding))
+    after = initial.evolve(out.assign_parameters(binding))
+    assert np.allclose(before.data, after.data, rtol=1e-12, atol=ANGLE_ATOL)
+
+
+def test_the_same_condition_cancels_across_a_symbolic_diagonal() -> None:
+    theta = Parameter("theta")
+    binding = {theta: 0.37}
+
+    across_rz = QuantumCircuit(3)
+    across_rz.ccx(0, 1, 2)
+    across_rz.rz(theta, 0)
+    across_rz.ccx(0, 1, 2)
+
+    across_phase = QuantumCircuit(3)
+    across_phase.ccx(0, 1, 2)
+    across_phase.cp(theta, 0, 1)
+    across_phase.ccx(0, 1, 2)
+
+    across_rzz = QuantumCircuit(3)
+    across_rzz.cx(0, 1)
+    across_rzz.rzz(theta, 0, 2)
+    across_rzz.cx(0, 1)
+
+    for circuit in (across_rz, across_phase, across_rzz):
+        out = PassManager([CancelBeforeSynthesis()]).run(circuit)
+        assert out.size() == 1
+        _same_state(circuit, out, binding)
+
+    blocked = QuantumCircuit(3)
+    blocked.ccx(0, 1, 2)
+    blocked.rz(theta, 2)
+    blocked.ccx(0, 1, 2)
+    out = PassManager([CancelBeforeSynthesis()]).run(blocked)
+    assert out.size() == 3
+    _same_state(blocked, out, binding)
 
 
 def test_unbound_parameters_cancel_only_as_exact_inverses() -> None:
