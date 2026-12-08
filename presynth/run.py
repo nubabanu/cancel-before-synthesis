@@ -19,7 +19,7 @@ import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.circuit.library import PermutationGate
 from qiskit.quantum_info import Statevector, random_statevector
-from qiskit.transpiler import PassManager, StagedPassManager
+from qiskit.transpiler import CouplingMap, PassManager, StagedPassManager
 from qiskit.transpiler.passes import CommutativeInverseCancellation
 from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager
 
@@ -38,12 +38,61 @@ PIPELINES: dict[str, tuple[int, type[CancelBeforeSynthesis] | type[CommutativeIn
 }
 
 
-def pipeline(name: str, basis_gates: list[str], seed: int) -> StagedPassManager:
+# Level 3 with and without the pass. Routing is measured on these two only.
+ROUTED_PIPELINES = ("level3", "pass+level3")
+# Translation decomposes SWAP into the basis, and the later stages can cancel some of the pieces.
+_AFTER_ROUTING = frozenset({"translation", "optimization", "scheduling"})
+
+
+def pipeline(
+    name: str, basis_gates: list[str], seed: int, coupling_map: CouplingMap | None = None
+) -> StagedPassManager:
     level, first = PIPELINES[name]
-    manager = generate_preset_pass_manager(optimization_level=level, basis_gates=basis_gates, seed_transpiler=seed)
+    manager = generate_preset_pass_manager(
+        optimization_level=level,
+        basis_gates=basis_gates,
+        seed_transpiler=seed,
+        coupling_map=coupling_map,
+    )
     if first is not None:
         manager.pre_init.append(first())
     return manager
+
+
+def _stage(name: str) -> str:
+    for prefix in ("pre_", "post_"):
+        if name.startswith(prefix):
+            return name.removeprefix(prefix)
+    return name
+
+
+def swap_gates(manager: StagedPassManager, circuit: QuantumCircuit) -> int:
+    """SWAP gates routing inserted, before translation turns each one into basis gates.
+
+    Later stages are dropped on `manager`, so this pass manager cannot be reused.
+    """
+    for name in manager.expanded_stages:
+        if _stage(name) in _AFTER_ROUTING:
+            setattr(manager, name, None)
+    routed = manager.run(circuit)
+    return int(routed.count_ops().get("swap", 0))
+
+
+def routed_counts(
+    circuit: QuantumCircuit, coupling_map: CouplingMap, basis_gates: list[str], seed: int
+) -> dict[str, dict[str, int]]:
+    """Two-qubit counts on `coupling_map` for level 3 and for the pass plus level 3.
+
+    `two_qubit` counts two-qubit gates after the whole pipeline. SWAP is not a basis gate, so each
+    routed SWAP has already been translated and is included there. `swap` is the count from
+    `swap_gates`, taken on a second run of the same seeded pipeline.
+    """
+    counted: dict[str, dict[str, int]] = {}
+    for name in ROUTED_PIPELINES:
+        compiled = pipeline(name, basis_gates, seed, coupling_map).run(circuit)
+        swaps = swap_gates(pipeline(name, basis_gates, seed, coupling_map), circuit)
+        counted[name] = {"two_qubit": int(compiled.num_nonlocal_gates()), "swap": swaps}
+    return counted
 
 
 def counts(circuit: QuantumCircuit) -> dict[str, int]:
@@ -74,12 +123,48 @@ def same_operator(reference: QuantumCircuit, candidate: QuantumCircuit, states: 
     )
 
 
+def _active_subcircuit(compiled: QuantumCircuit, final_logical: list[int]) -> tuple[QuantumCircuit, list[int]]:
+    """Restrict `compiled` to physical qubits touched by any gate or holding a logical output."""
+    touched = {compiled.find_bit(q).index for inst in compiled.data for q in inst.qubits}
+    active = sorted(set(final_logical) | touched)
+    pos = {phys: i for i, phys in enumerate(active)}
+    sub = QuantumCircuit(len(active))
+    for inst in compiled.data:
+        sub.append(inst.operation, [pos[compiled.find_bit(q).index] for q in inst.qubits])
+    return sub, [pos[p] for p in final_logical]
+
+
+def _same_routed_from_zero(logical: QuantumCircuit, compiled: QuantumCircuit) -> bool:
+    """Equal output from |0...0> when `compiled` lives on a wider physical coupling map.
+
+    Untouched physical qubits stay in |0>. Every active extra physical qubit must return to |0>.
+    """
+    final_logical = (
+        list(range(logical.num_qubits))
+        if compiled.layout is None
+        else compiled.layout.final_index_layout(filter_ancillas=True)
+    )
+    sub, final_active = _active_subcircuit(compiled, final_logical)
+    width = sub.num_qubits
+    sv = Statevector.from_int(0, 2**width).evolve(sub)
+    extra = [i for i in range(width) if i not in final_active]
+    order = [*final_active, *extra]
+    axes = [width - 1 - order[width - 1 - axis] for axis in range(width)]
+    reordered = Statevector(sv.data.reshape((2,) * width).transpose(axes).reshape(-1))
+    expected = Statevector.from_int(0, 2**logical.num_qubits).evolve(logical)
+    if width > logical.num_qubits:
+        expected = Statevector.from_int(0, 2 ** (width - logical.num_qubits)).tensor(expected)
+    return bool(reordered.equiv(expected))
+
+
 def same_from_zero(logical: QuantumCircuit, compiled: QuantumCircuit) -> bool:
     """Equal output, up to global phase, from the all-zero state.
 
     That is what Qiskit promises: its synthesis borrows qubits no gate has touched yet as
     clean ancillas (qubits_initially_zero), so from another input the outputs may differ.
     """
+    if compiled.num_qubits > logical.num_qubits:
+        return _same_routed_from_zero(logical, compiled)
     zero = Statevector.from_int(0, 2**logical.num_qubits)
     return bool(zero.evolve(logical).equiv(zero.evolve(in_virtual_order(compiled))))
 

@@ -23,8 +23,9 @@ pre-commit run --all-files                           # every hook, as CI runs th
   `workloads.py`, the MQT Bench loader and the compute-use-uncompute programs; `run.py`, the command line
   that compiles every case with every pipeline, checks it and writes `results/`.
 - `configs/`: `full.json`, the published run, and `smoke.json`, the run in CI.
-- `results/`: one file per suite, and `environment.json`.
+- `results/`: one file per suite, `routed.json` for the coupling-map subset, and `environment.json`.
 - `scripts/make_tables.py`: writes the answer and the tables of the README.
+  `scripts/measure_routed.py` writes `results/routed.json`.
 - `tests/`: the rules against matrices, the pass on hand-written and random circuits, the programs, the
   facts the README states about Qiskit, and the committed results.
 
