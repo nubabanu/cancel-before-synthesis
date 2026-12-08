@@ -60,7 +60,11 @@ and Qiskit's single-qubit passes after synthesis merge `rz` anyway.
 
 Qiskit's own `inverse()` and gate equality decide; nothing else is compared. It is always right and costs
 one comparison. Unbound parameters are fine here: rz(theta) and rz(-theta) cancel symbolically, but a
-parameterised phase is not merged. A controlled gate whose argument count is not controls plus target
+parameterised phase is not merged. A symbol is still diagonal (`rz`, `crz`, `rzz`, and a phase), so the
+same flip on either side of it still cancels. `ControlledGate.is_parameterized` misses that angle: it
+reads the wrapper, while the angle lives on the base gate, and `float` of a symbol raises. The check
+reads the base gate.
+A controlled gate whose argument count is not controls plus target
 (Qiskit's deprecated `MCXVChain`, which carries ancillas) is treated as other, since its last argument is
 not the target. Rejected: comparing matrices up to phase, which costs a matrix per pair and needs global
 phase bookkeeping.

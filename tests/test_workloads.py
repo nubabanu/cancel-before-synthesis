@@ -38,6 +38,19 @@ def test_each_statement_flips_its_own_output_bit_and_frees_the_ancilla() -> None
     assert Statevector.from_int(0, 2**program.num_qubits).evolve(program).equiv(Statevector(expected))
 
 
+@pytest.mark.parametrize("bits", [4, 5, 6])
+def test_alternating_conditions_remove_no_two_qubit_gate(bits: int) -> None:
+    """Gates on two or more qubits are what synthesis counts as two-qubit gates.
+
+    The two predicates share no term at these widths, so that count stays put.
+    """
+    predicates = [PREDICATES[statement % len(PREDICATES)] for statement in range(3)]
+    program = conditionals(predicates, bits, phase_between=False)
+    reduced = PassManager([CancelBeforeSynthesis()]).run(program)
+    assert program.num_nonlocal_gates() > 0
+    assert reduced.num_nonlocal_gates() == program.num_nonlocal_gates()
+
+
 @pytest.mark.parametrize("phase_between", [False, True])
 def test_the_pass_keeps_exactly_one_compute_and_one_uncompute(phase_between: bool) -> None:
     bits, statements = 5, 3

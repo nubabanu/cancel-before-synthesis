@@ -197,6 +197,8 @@ Run on 2026-11-30: Python 3.12.16, qiskit 2.6.2, mqt.bench 2.4.0, numpy 2.5.5, W
   need this pass for it.
 - The pass only cancels and merges; it does not resynthesise. It saves nothing when a pair is separated by
   a gate the rules cannot move past (an `h` on the target, say), or when two oracles share no term.
+  Alternating conditions are that second case: the pass removes no two-qubit gate
+  (`tests/test_workloads.py`).
 - Gate counts and depth, not fidelity: no noise model, no hardware run.
 - Compile times come from one run on one laptop in one process; they show the order of magnitude.
 

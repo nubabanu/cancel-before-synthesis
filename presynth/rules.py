@@ -10,9 +10,10 @@ Two gate families have exact rules that cost the same whatever the number of con
   cp, mcphase, with any control states).
 
 rz, crz and rzz are diagonal, so they commute like phases, but none of them is one phase on
-one pattern (rz gives its two basis states opposite phases), so they are never merged. Every
-other instruction commutes only with gates on other qubits, and collapses only with its exact
-inverse on the same qubits in the same order.
+one pattern (rz gives its two basis states opposite phases), so they are never merged. A
+symbolic angle is still diagonal, so the same flip on either side of it still cancels; there
+is no number to add, so it is not merged. Every other instruction commutes only with gates on
+other qubits, and collapses only with its exact inverse on the same qubits in the same order.
 """
 
 import math
@@ -96,10 +97,36 @@ class Other:
 type Kind = Flip | Phase | Other
 
 
+def _symbolic(op: Instruction) -> bool:
+    """True if `op` or a gate it controls still has an unbound angle.
+
+    ``ControlledGate.is_parameterized`` reads the wrapper, whose own parameter list is empty.
+    The angle lives on the base gate, and ``float`` of that symbol raises.
+    """
+    if op.is_parameterized():
+        return True
+    base = getattr(op, "base_gate", None)
+    return isinstance(base, Instruction) and base is not op and _symbolic(base)
+
+
+def _diagonal_family(op: Gate) -> bool:
+    """rz, crz, rzz, or one phase on one pattern, whether or not the angle is a symbol."""
+    base = op
+    if isinstance(op, ControlledGate):
+        # Ancilla arguments after the target (MCXVChain) are not this family's controls.
+        if op.base_gate is None or op.num_qubits != op.num_ctrl_qubits + op.base_gate.num_qubits:
+            return False
+        base = op.base_gate
+    return isinstance(base, RZGate | RZZGate | PhaseGate | U1Gate)
+
+
 def classify(op: Instruction, qargs: tuple[int, ...]) -> Kind:
     """The family of `op` acting on the circuit qubits `qargs`, in Qiskit's argument order."""
-    if not isinstance(op, Gate) or op.is_parameterized():
+    if not isinstance(op, Gate):
         return Other(op, qargs, diagonal=False)
+    if _symbolic(op):
+        # No number to add, so this is not a Phase. It still commutes when it is diagonal.
+        return Other(op, qargs, diagonal=_diagonal_family(op))
     base: Gate = op
     controls: Pattern = frozenset()
     if isinstance(op, ControlledGate):

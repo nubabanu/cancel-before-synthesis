@@ -164,6 +164,23 @@ def test_a_multi_controlled_gate_with_ancilla_arguments_is_kept_whole() -> None:
     assert isinstance(classify(chain, tuple(range(chain.num_qubits))), Other)
 
 
+def test_a_symbolic_diagonal_commutes_and_is_not_merged() -> None:
+    theta = Parameter("t")
+    for gate, qargs in (
+        (RZGate(theta), (0,)),
+        (RZZGate(theta), (0, 1)),
+        (CPhaseGate(theta), (0, 1)),
+        (CRZGate(theta), (0, 1)),
+    ):
+        kind = classify(gate, qargs)
+        assert isinstance(kind, Other)
+        assert kind.diagonal
+        assert collapse(kind, kind) is None
+    rx = classify(RXGate(theta), (0,))
+    assert isinstance(rx, Other)
+    assert not rx.diagonal
+
+
 def test_a_gate_without_a_definition_has_no_partner() -> None:
     opaque = Gate("opaque", 1, [])
     assert collapse(classify(opaque, (0,)), classify(opaque, (0,))) is None
