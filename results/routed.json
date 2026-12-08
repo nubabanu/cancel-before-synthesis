@@ -1,0 +1,186 @@
+{
+ "config": {
+  "basis_gates": [
+   "cz",
+   "rz",
+   "sx",
+   "x"
+  ],
+  "coupling_map": "heavy-hex",
+  "heavy_hex_distance": 3,
+  "physical_qubits": 19,
+  "optimization_level": 3,
+  "pipelines": [
+   "level3",
+   "pass+level3"
+  ],
+  "transpiler_seed": 2026,
+  "mqt_seed": 10,
+  "lowered_bits": 4,
+  "statements": 3,
+  "qiskit": "2.6.2",
+  "tiny": {
+   "suite": "mqt",
+   "name": "randomcircuit",
+   "qubits": 4
+  },
+  "counting": {
+   "two_qubit": "two-qubit gates after the full pipeline; SWAP is not a basis gate, so each routed SWAP is translated and included",
+   "swap": "SwapGate count after routing, before that translation"
+  }
+ },
+ "measured": "2026-12-08T11:05:54+00:00",
+ "python": "3.12.10",
+ "cases": [
+  {
+   "suite": "lowered",
+   "name": "fibonacci-repeated",
+   "qubits": 8,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 445,
+     "swap": 95
+    },
+    "pass+level3": {
+     "two_qubit": 157,
+     "swap": 33
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "fibonacci-phase-between",
+   "qubits": 8,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 445,
+     "swap": 95
+    },
+    "pass+level3": {
+     "two_qubit": 157,
+     "swap": 33
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-repeated",
+   "qubits": 8,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 276,
+     "swap": 60
+    },
+    "pass+level3": {
+     "two_qubit": 108,
+     "swap": 24
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "cantor-phase-between",
+   "qubits": 8,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 276,
+     "swap": 60
+    },
+    "pass+level3": {
+     "two_qubit": 108,
+     "swap": 24
+    }
+   }
+  },
+  {
+   "suite": "lowered",
+   "name": "alternating",
+   "qubits": 8,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 397,
+     "swap": 88
+    },
+    "pass+level3": {
+     "two_qubit": 397,
+     "swap": 88
+    }
+   }
+  },
+  {
+   "suite": "mqt",
+   "name": "bv",
+   "qubits": 3,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 1,
+     "swap": 0
+    },
+    "pass+level3": {
+     "two_qubit": 1,
+     "swap": 0
+    }
+   }
+  },
+  {
+   "suite": "mqt",
+   "name": "ghz",
+   "qubits": 3,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 2,
+     "swap": 0
+    },
+    "pass+level3": {
+     "two_qubit": 2,
+     "swap": 0
+    }
+   }
+  },
+  {
+   "suite": "mqt",
+   "name": "hrs_cumulative_multiplier",
+   "qubits": 5,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 176,
+     "swap": 28
+    },
+    "pass+level3": {
+     "two_qubit": 172,
+     "swap": 28
+    }
+   }
+  },
+  {
+   "suite": "mqt",
+   "name": "qft",
+   "qubits": 4,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 17,
+     "swap": 3
+    },
+    "pass+level3": {
+     "two_qubit": 17,
+     "swap": 3
+    }
+   }
+  },
+  {
+   "suite": "mqt",
+   "name": "randomcircuit",
+   "qubits": 4,
+   "pipelines": {
+    "level3": {
+     "two_qubit": 74,
+     "swap": 11
+    },
+    "pass+level3": {
+     "two_qubit": 54,
+     "swap": 7
+    }
+   }
+  }
+ ]
+}

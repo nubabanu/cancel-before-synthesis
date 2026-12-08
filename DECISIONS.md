@@ -94,8 +94,27 @@ expanded circuit and Qiskit the original, which would mix two inputs.
 This is IBM Heron's basis; IQM's two-qubit gate is cz as well. The two-qubit count is what the hardware
 pays for. All-to-all connectivity keeps layout and routing heuristics out of the numbers, so a difference
 comes from the pass. Transpiler seed 2026, MQT Bench seed 10 (its own default), state seed 2026, all in
-`configs/full.json`. Rejected: a device coupling map, which would add SWAP counts from the router and need
-state checks on more than a hundred physical qubits; it is listed under Limits.
+`configs/full.json`. Rejected for these tables: a device coupling map, which would add the router's SWAP
+counts to every number. A separate subset is in `results/routed.json`.
+
+### Routed counts for a subset, on the heavy-hex map Qiskit ships
+
+The limits used to say that routed counts were not measured. They are measured for every
+compute-use-uncompute shape at 4 bits (the smallest width in the published run) and for a few MQT Bench
+circuits that transpile in well under a second: `bv` and `ghz` at 3 qubits, `qft` and `randomcircuit` at 4,
+and `hrs_cumulative_multiplier` at 5. The map is `CouplingMap.from_heavy_hex(3)`. In Qiskit 2.6.2 that
+constructor is the heavy-hex graph the library ships, and its distance has to be an odd positive integer;
+the qubit count it produces is written into the result file from `CouplingMap.size()`, not typed in. A
+7-qubit map cannot hold the 4-bit programs, which are 8 qubits, and this Qiskit package has no 27-qubit
+device graph. The same basis and transpiler seed as the published run are used, and the pass is still
+appended to `pre_init` of level 3. `two_qubit` is the two-qubit count after the whole pipeline: SWAP is
+not in the basis, so translation turns each routed SWAP into cz gates and that count includes them. `swap`
+is the SWAP-gate count after routing and before that translation, from a second run of the same seeded
+pipeline. One of those circuits, `randomcircuit` at 4 qubits, is transpiled again in `tests/test_routed.py`
+and matched to its committed row. Rejected: routing the whole published run, which would fold the router
+into every table and, on a map larger than the circuit, would also let synthesis use idle qubits as clean
+ancillas; rejected: leaving SWAP in the basis so that it counted as one gate, which would no longer be the
+two-qubit cost the other results report.
 
 ### Qiskit's `CommutativeInverseCancellation` as a fifth pipeline
 

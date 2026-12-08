@@ -187,9 +187,14 @@ Run on 2026-11-30: Python 3.12.16, qiskit 2.6.2, mqt.bench 2.4.0, numpy 2.5.5, W
 
 ## Limits
 
-- All-to-all connectivity: no layout, no routing. On a device with a coupling map, SWAP gates come on top
-  and level 1 also splits first. The pass runs before layout, so it removes the same gates there, but
-  routed counts are not measured here.
+- The tables above use all-to-all connectivity. With a coupling map, level 1 splits first and routing
+  inserts SWAP gates; the pass still runs before layout. Routed two-qubit counts for every 4-bit
+  compute-use-uncompute program and a few small MQT Bench circuits, on the heavy-hex map Qiskit ships
+  (`CouplingMap.from_heavy_hex(3)`), are in [`results/routed.json`](results/routed.json): level 3 with and
+  without the pass. The file records the SWAP count after routing and the two-qubit count after
+  translation into cz, rz, sx, x, which includes those SWAPs. The map has more qubits than the circuits,
+  so synthesis may use idle qubits as clean ancillas. `tests/test_routed.py` reruns the tiny circuit and
+  checks that row. `python scripts/measure_routed.py` writes the file.
 - One basis, one transpiler seed, one Qiskit version (2.6.2). The stage order above is that version's; the
   tests in `tests/test_stock_qiskit.py` fail if a new version changes it.
 - The compute-use-uncompute programs are a model. Whether RhymeQ's compiler emits this pattern is not
@@ -209,6 +214,7 @@ python -m venv .venv && . .venv/bin/activate      # Python 3.12
 pip install --require-hashes -r requirements.lock
 pytest -q
 python -m presynth.run --config configs/full.json --results results
+python scripts/measure_routed.py                  # routed subset, writes results/routed.json
 python scripts/make_tables.py                     # writes the answer and the results above
 python scripts/make_tables.py --check             # what CI runs
 ```
