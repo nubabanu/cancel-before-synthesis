@@ -123,12 +123,48 @@ def same_operator(reference: QuantumCircuit, candidate: QuantumCircuit, states: 
     )
 
 
+def _active_subcircuit(compiled: QuantumCircuit, final_logical: list[int]) -> tuple[QuantumCircuit, list[int]]:
+    """Restrict `compiled` to physical qubits touched by any gate or holding a logical output."""
+    touched = {compiled.find_bit(q).index for inst in compiled.data for q in inst.qubits}
+    active = sorted(set(final_logical) | touched)
+    pos = {phys: i for i, phys in enumerate(active)}
+    sub = QuantumCircuit(len(active))
+    for inst in compiled.data:
+        sub.append(inst.operation, [pos[compiled.find_bit(q).index] for q in inst.qubits])
+    return sub, [pos[p] for p in final_logical]
+
+
+def _same_routed_from_zero(logical: QuantumCircuit, compiled: QuantumCircuit) -> bool:
+    """Equal output from |0...0> when `compiled` lives on a wider physical coupling map.
+
+    Untouched physical qubits stay in |0>. Every active extra physical qubit must return to |0>.
+    """
+    final_logical = (
+        list(range(logical.num_qubits))
+        if compiled.layout is None
+        else compiled.layout.final_index_layout(filter_ancillas=True)
+    )
+    sub, final_active = _active_subcircuit(compiled, final_logical)
+    width = sub.num_qubits
+    sv = Statevector.from_int(0, 2**width).evolve(sub)
+    extra = [i for i in range(width) if i not in final_active]
+    order = [*final_active, *extra]
+    axes = [width - 1 - order[width - 1 - axis] for axis in range(width)]
+    reordered = Statevector(sv.data.reshape((2,) * width).transpose(axes).reshape(-1))
+    expected = Statevector.from_int(0, 2**logical.num_qubits).evolve(logical)
+    if width > logical.num_qubits:
+        expected = Statevector.from_int(0, 2 ** (width - logical.num_qubits)).tensor(expected)
+    return bool(reordered.equiv(expected))
+
+
 def same_from_zero(logical: QuantumCircuit, compiled: QuantumCircuit) -> bool:
     """Equal output, up to global phase, from the all-zero state.
 
     That is what Qiskit promises: its synthesis borrows qubits no gate has touched yet as
     clean ancillas (qubits_initially_zero), so from another input the outputs may differ.
     """
+    if compiled.num_qubits > logical.num_qubits:
+        return _same_routed_from_zero(logical, compiled)
     zero = Statevector.from_int(0, 2**logical.num_qubits)
     return bool(zero.evolve(logical).equiv(zero.evolve(in_virtual_order(compiled))))
 

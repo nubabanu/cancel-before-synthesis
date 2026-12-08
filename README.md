@@ -194,7 +194,7 @@ Run on 2026-11-30: Python 3.12.16, qiskit 2.6.2, mqt.bench 2.4.0, numpy 2.5.5, W
   without the pass. The file records the SWAP count after routing and the two-qubit count after
   translation into cz, rz, sx, x, which includes those SWAPs. The map has more qubits than the circuits,
   so synthesis may use idle qubits as clean ancillas. `tests/test_routed.py` reruns the tiny circuit and
-  checks that row. `python scripts/measure_routed.py` writes the file.
+  checks that row. `python -m scripts.measure_routed` writes the file.
 - One basis, one transpiler seed, one Qiskit version (2.6.2). The stage order above is that version's; the
   tests in `tests/test_stock_qiskit.py` fail if a new version changes it.
 - The compute-use-uncompute programs are a model. Whether RhymeQ's compiler emits this pattern is not
@@ -214,7 +214,7 @@ python -m venv .venv && . .venv/bin/activate      # Python 3.12
 pip install --require-hashes -r requirements.lock
 pytest -q
 python -m presynth.run --config configs/full.json --results results
-python scripts/measure_routed.py                  # routed subset, writes results/routed.json
+python -m scripts.measure_routed                  # routed subset, writes results/routed.json
 python scripts/make_tables.py                     # writes the answer and the results above
 python scripts/make_tables.py --check             # what CI runs
 ```

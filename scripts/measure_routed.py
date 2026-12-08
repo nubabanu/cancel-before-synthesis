@@ -4,11 +4,12 @@
 """Write results/routed.json from a small subset transpiled on Qiskit's heavy-hex map.
 
 The published tables stay all-to-all. This run is every 4-bit compute-use-uncompute program and a few
-small MQT Bench circuits. python scripts/measure_routed.py
+small MQT Bench circuits. python -m scripts.measure_routed
 """
 
 import json
 import platform
+import sys
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -17,10 +18,14 @@ from typing import Any
 from mqt.bench import BenchmarkLevel, get_benchmark
 from qiskit.transpiler import CouplingMap
 
-from presynth.run import routed_counts
-from presynth.workloads import Case, lowered, to_logical
-
 ROOT = Path(__file__).resolve().parent.parent
+# Allow direct invocation (`python scripts/measure_routed.py`) as well as `python -m scripts.measure_routed`.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from presynth.run import routed_counts  # noqa: E402
+from presynth.workloads import Case, lowered, to_logical  # noqa: E402
+
 BASIS = ["cz", "rz", "sx", "x"]
 SEED = 2026
 MQT_SEED = 10
